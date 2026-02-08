@@ -31,6 +31,7 @@
 	<modules>
 		<module>careLog-service</module>
 		<module>user-service</module>
+		<module>schedule-service</module>
 	</modules>
 
 	<properties>
