@@ -1,7 +1,5 @@
 package com.caregiver.carelogservice;
 
-
-import com.caregiver.carelogservice.model.CareLog;
 import com.caregiver.carelogservice.repository.CareLogRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.SpringApplication;
@@ -17,13 +15,4 @@ public class CareLogServiceApplication {
         SpringApplication.run(CareLogServiceApplication.class, args);
     }
 
-//    @Override
-//    public void run(String... args) {
-//        if (careLogRepository.count() < 1) {
-//            CareLog careLog = new CareLog();
-//            //setter stuff
-//
-//            careLogRepository.save(careLog);
-//        }
-//    }
 }
