@@ -1,0 +1,47 @@
+package com.caregiver.carelogservice.service;
+
+import com.caregiver.carelogservice.dto.CareLogRequest;
+import com.caregiver.carelogservice.dto.CareLogResponse;
+import com.caregiver.carelogservice.model.CareLog;
+import com.caregiver.carelogservice.model.Category;
+import com.caregiver.carelogservice.repository.CareLogRepository;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+@Slf4j
+public class CareLogService {
+
+    private final CareLogRepository careLogRepository;
+
+    public void createCareLog(CareLogRequest careLogRequest) {
+        CareLog careLog = CareLog.builder()
+                .category(Category.MEDICATION)
+                .description("Ate all afternoon meds")
+                .build();
+
+        careLogRepository.save(careLog);
+        log.info("CareLog {} was saved", careLog.getId());
+    }
+
+    public List<CareLogResponse> getAllCareLogs() {
+        List<CareLog> careLogs = careLogRepository.findAll();
+
+        return careLogs.stream().map(this::mapToCareLogResponse).toList();
+    }
+
+    private CareLogResponse mapToCareLogResponse(CareLog carelog) {
+        return CareLogResponse.builder()
+                .id(carelog.getId())
+                .category(carelog.getCategory())
+                .description(carelog.getDescription())
+                .createdAt(carelog.getCreatedAt())
+                .modifiedAt(carelog.getModifiedAt())
+                .build();
+    }
+
+}
