@@ -1,2 +1,5 @@
 /.idea
 /careLog-service/target
+/user-service/target
+/user-service/target
+user-service/target/classes/application.properties
