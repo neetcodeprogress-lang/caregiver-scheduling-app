@@ -8,13 +8,16 @@ import jakarta.persistence.Id;
 import java.time.LocalDate;
 
 @Entity
-public class Schedule {
+public class Shift {
+    // represents when a caregiver is scheduled
 
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     private Integer id;
 
     private Integer userId;
+
+    private LocalDate date;
 
     private LocalDate start;
 
