@@ -3,3 +3,4 @@
 /user-service/target
 /user-service/target
 user-service/target/classes/application.properties
+.DS_Store
