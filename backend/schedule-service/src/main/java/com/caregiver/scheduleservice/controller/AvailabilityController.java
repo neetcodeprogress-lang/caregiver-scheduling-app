@@ -6,6 +6,7 @@ import com.caregiver.scheduleservice.service.AvailabilityService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.reactive.function.client.WebClient;
 
 import java.util.List;
 
@@ -15,6 +16,7 @@ import java.util.List;
 public class AvailabilityController {
 
     private final AvailabilityService availabilityService;
+    private final WebClient webclient;
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
