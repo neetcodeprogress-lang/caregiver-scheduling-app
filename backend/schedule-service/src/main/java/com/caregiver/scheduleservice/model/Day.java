@@ -1,6 +1,6 @@
 package com.caregiver.scheduleservice.model;
 
-public enum GeneralDay {
+public enum Day {
     SUNDAY,
     MONDAY,
     TUESDAY,
