@@ -16,6 +16,7 @@ import java.time.Instant;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
+//Note: This class isn't a jpa entity, so we can use @Data here
 @Data // lombok convenience annotation; toString, equalsandhashcode, getter, setter, requiredargsconstructor
 public class CareLog {
 
