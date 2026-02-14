@@ -20,14 +20,24 @@ public class AvailabilityController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public void createAvailability(@RequestBody AvailabilityRequest availabilityRequest) {
+    public void setAvailability(@RequestBody AvailabilityRequest availabilityRequest) {
         availabilityService.createAvailability(availabilityRequest);
     }
 
-    //would I ever want all availabilities? does that make sense?
-    // rn it doesn't so imma not do it
-    //I will implement it if
+    //Currently not implementing getAll as I don't see the point, but will do it l8r if needed
+    //will need getAll since managers will want all available availabilities to make thier
+    //schedule
 
+    @GetMapping()
+    @ResponseStatus(HttpStatus.OK)
+    public void getAllAvailability() {
+        availabilityService.getAllAvailability();
+    }
 
+    @GetMapping("/{id}")
+    @ResponseStatus(HttpStatus.OK)
+    public void getAvailability(@PathVariable Integer id) {
+        availabilityService.getAvailability(id);
+    }
 
 }

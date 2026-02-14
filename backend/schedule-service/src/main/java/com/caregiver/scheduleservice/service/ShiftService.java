@@ -17,6 +17,8 @@ public class ShiftService {
 
     private final ShiftRepository shiftRepository;
 
+    //manager's deal with shifts
+    //manager can create a shift and assign a caregiver to it
     public void createShift(ShiftRequest shiftRequest) {
         Shift shift = Shift.builder()
                 .userId(shiftRequest.getUserId())
