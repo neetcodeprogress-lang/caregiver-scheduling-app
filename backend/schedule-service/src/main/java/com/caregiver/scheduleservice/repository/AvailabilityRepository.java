@@ -4,6 +4,8 @@ package com.caregiver.scheduleservice.repository;
 import com.caregiver.scheduleservice.model.Availability;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface AvailabilityRepository extends JpaRepository<Availability, Integer> {
+import java.util.Optional;
 
+public interface AvailabilityRepository extends JpaRepository<Availability, Integer> {
+    Optional<Availability> findByUserId(Integer userId);
 }

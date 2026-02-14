@@ -2,11 +2,12 @@ package com.caregiver.scheduleservice.controller;
 
 import com.caregiver.scheduleservice.dto.AvailabilityRequest;
 import com.caregiver.scheduleservice.dto.AvailabilityResponse;
+import com.caregiver.scheduleservice.model.Availability;
 import com.caregiver.scheduleservice.service.AvailabilityService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.reactive.function.client.WebClient;
+//import org.springframework.web.reactive.function.client.WebClient;
 
 import java.util.List;
 
@@ -16,7 +17,7 @@ import java.util.List;
 public class AvailabilityController {
 
     private final AvailabilityService availabilityService;
-    private final WebClient webclient;
+//    private final WebClient webclient;
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
@@ -34,10 +35,10 @@ public class AvailabilityController {
         availabilityService.getAllAvailability();
     }
 
-    @GetMapping("/{id}")
+    @GetMapping("/{userId}")
     @ResponseStatus(HttpStatus.OK)
-    public void getAvailability(@PathVariable Integer id) {
-        availabilityService.getAvailability(id);
+    public AvailabilityResponse getAvailability(@PathVariable Integer userId) {
+        return availabilityService.getAvailability(userId);
     }
 
 }

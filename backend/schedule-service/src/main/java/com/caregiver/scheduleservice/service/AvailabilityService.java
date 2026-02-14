@@ -6,7 +6,9 @@ import com.caregiver.scheduleservice.model.Availability;
 import com.caregiver.scheduleservice.repository.AvailabilityRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Optional;
@@ -38,13 +40,15 @@ public class AvailabilityService {
     //manager and caregiver can get the availability
 
     //TODO #1: Check out prev projects to see how I handled optional
-
+    //TODO #2: Change getAvailability exception to a custmo one, also make controller advice
     /**
      * Manager or Caregiver can get the caregiver's availability by id.
-     * @param id -> The userId
+     * @param userId -> The userId
      */
-    public Optional<Availability> getAvailability(Integer id) {
-        return availabilityRepository.findById(id);
+    public AvailabilityResponse getAvailability(Integer userId) {
+        Availability a = availabilityRepository.findByUserId(userId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Availability not found"));
+        return mapToAvailabilityResponse(a);
     }
 
     /**
