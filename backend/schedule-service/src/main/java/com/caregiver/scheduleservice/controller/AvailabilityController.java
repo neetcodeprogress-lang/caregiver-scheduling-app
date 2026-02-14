@@ -36,9 +36,9 @@ public class AvailabilityController {
     }
 
     @GetMapping("/{userId}")
-    @ResponseStatus(HttpStatus.OK)
-    public AvailabilityResponse getAvailability(@PathVariable Integer userId) {
+    public List<AvailabilityResponse> getAvailability(@PathVariable Integer userId) {
         return availabilityService.getAvailability(userId);
     }
+
 
 }

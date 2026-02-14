@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+//import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
@@ -20,9 +21,12 @@ public class AvailabilityService {
 
     private final AvailabilityRepository availabilityRepository;
 
+//    private final WebClient webclient;
+
+
     /**
      * Caregiver can set their own availability.
-     * @param availabilityRequest
+     * @param availabilityRequest the availability request
      */
     public void createAvailability(AvailabilityRequest availabilityRequest) {
         Availability availability = Availability.builder()
@@ -31,6 +35,11 @@ public class AvailabilityService {
                 .start(availabilityRequest.getStart())
                 .end(availabilityRequest.getEnd())
                 .build();
+
+        //Call user service, create availability if
+        // user exists
+
+
 
         availabilityRepository.save(availability);
 
@@ -45,11 +54,18 @@ public class AvailabilityService {
      * Manager or Caregiver can get the caregiver's availability by id.
      * @param userId -> The userId
      */
-    public AvailabilityResponse getAvailability(Integer userId) {
-        Availability a = availabilityRepository.findByUserId(userId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Availability not found"));
-        return mapToAvailabilityResponse(a);
+    public List<AvailabilityResponse> getAvailability(Integer userId) {
+        List<Availability> list = availabilityRepository.findAllByUserId(userId);
+
+        if (list.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No availability found for user " + userId);
+        }
+
+        return list.stream()
+                .map(this::mapToAvailabilityResponse)
+                .toList();
     }
+
 
     /**
      * Manager can get all availabilities (so that they can create a schedule)
