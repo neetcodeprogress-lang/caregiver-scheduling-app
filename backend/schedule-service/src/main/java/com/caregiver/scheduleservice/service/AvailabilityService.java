@@ -2,13 +2,16 @@ package com.caregiver.scheduleservice.service;
 
 import com.caregiver.scheduleservice.dto.AvailabilityRequest;
 import com.caregiver.scheduleservice.dto.AvailabilityResponse;
+import com.caregiver.scheduleservice.dto.UserResponse;
 import com.caregiver.scheduleservice.model.Availability;
 import com.caregiver.scheduleservice.repository.AvailabilityRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-//import org.springframework.web.reactive.function.client.WebClient;
+
+import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
@@ -21,7 +24,7 @@ public class AvailabilityService {
 
     private final AvailabilityRepository availabilityRepository;
 
-//    private final WebClient webclient;
+    private final WebClient webclient;
 
 
     /**
@@ -29,6 +32,19 @@ public class AvailabilityService {
      * @param availabilityRequest the availability request
      */
     public void createAvailability(AvailabilityRequest availabilityRequest) {
+
+        // Check if user exists
+        try {
+            webclient.get()
+                    .uri("http://localhost:8081/api/user/{id}", availabilityRequest.getUserId())
+                    .retrieve()
+                    .bodyToMono(UserResponse.class)
+                    .block(); // webclient makes a synchronous request with this
+        } catch (WebClientResponseException.NotFound e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "User does not exist");
+        }
+
+
         Availability availability = Availability.builder()
                 .userId(availabilityRequest.getUserId())
                 .day(availabilityRequest.getDay())
@@ -36,19 +52,13 @@ public class AvailabilityService {
                 .end(availabilityRequest.getEnd())
                 .build();
 
-        //Call user service, create availability if
-        // user exists
-
-
-
         availabilityRepository.save(availability);
-
         log.info("Availability {} was saved", availability.getId());
     }
 
+
     //manager and caregiver can get the availability
 
-    //TODO #1: Check out prev projects to see how I handled optional
     //TODO #2: Change getAvailability exception to a custmo one, also make controller advice
     /**
      * Manager or Caregiver can get the caregiver's availability by id.

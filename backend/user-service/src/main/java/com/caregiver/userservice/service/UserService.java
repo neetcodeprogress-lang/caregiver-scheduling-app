@@ -6,7 +6,10 @@ import com.caregiver.userservice.model.User;
 import com.caregiver.userservice.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -32,7 +35,13 @@ public class UserService {
         return users.stream().map(this::mapToUserResponse).toList();
     }
 
+    @Transactional(readOnly=true)
+    public UserResponse findByUserId(Integer userId) {
+        User user = userRepo.findById(userId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
 
+        return mapToUserResponse(user);
+    }
 
 
     //map to dto

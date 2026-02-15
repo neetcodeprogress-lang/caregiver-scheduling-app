@@ -2,7 +2,6 @@ package com.caregiver.userservice.controller;
 
 import com.caregiver.userservice.dto.UserRequest;
 import com.caregiver.userservice.dto.UserResponse;
-import com.caregiver.userservice.model.User;
 import com.caregiver.userservice.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -31,6 +30,12 @@ public class UserController {
 
     //possibly a fallbackmethod? Or not yet because not doing circuitbreaker
     //stuff yet?
+
+    @GetMapping("/{userId}")
+    @ResponseStatus(HttpStatus.OK)
+    public UserResponse doesUserExist(@PathVariable Integer userId) {
+        return userService.findByUserId(userId);
+    }
 
 //    private UserResponse mapToUserResponse(User u) {
 //        return UserResponse.builder()
