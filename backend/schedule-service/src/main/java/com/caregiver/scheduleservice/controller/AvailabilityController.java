@@ -25,10 +25,6 @@ public class AvailabilityController {
         availabilityService.createAvailability(availabilityRequest);
     }
 
-    //Currently not implementing getAll as I don't see the point, but will do it l8r if needed
-    //will need getAll since managers will want all available availabilities to make thier
-    //schedule
-
     @GetMapping()
     @ResponseStatus(HttpStatus.OK)
     public void getAllAvailability() {
@@ -39,6 +35,5 @@ public class AvailabilityController {
     public List<AvailabilityResponse> getAvailability(@PathVariable Integer userId) {
         return availabilityService.getAvailability(userId);
     }
-
 
 }
