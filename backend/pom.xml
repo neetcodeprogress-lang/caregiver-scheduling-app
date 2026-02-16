@@ -33,6 +33,7 @@
 		<module>user-service</module>
 		<module>schedule-service</module>
 		<module>notification-service</module>
+		<module>discovery-server</module>
 	</modules>
 
 	<properties>

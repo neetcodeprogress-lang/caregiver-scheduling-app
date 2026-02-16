@@ -24,7 +24,7 @@ public class AvailabilityService {
 
     private final AvailabilityRepository availabilityRepository;
 
-    private final WebClient webclient;
+    private final WebClient.Builder webclientBuilder;
 
 
     /**
@@ -35,8 +35,8 @@ public class AvailabilityService {
 
         // Check if user exists
         try {
-            webclient.get()
-                    .uri("http://localhost:8081/api/user/{id}", availabilityRequest.getUserId())
+            webclientBuilder.build().get()
+                    .uri("http://user-service/api/user/{id}", availabilityRequest.getUserId())
                     .retrieve()
                     .bodyToMono(UserResponse.class)
                     .block(); // webclient makes a synchronous request with this

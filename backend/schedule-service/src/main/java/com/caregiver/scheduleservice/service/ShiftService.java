@@ -24,7 +24,7 @@ import java.util.List;
 public class ShiftService {
 
     private final ShiftRepository shiftRepository;
-    private final WebClient webclient;
+    private final WebClient.Builder webclientBuilder;
     private final AvailabilityRepository availabilityRepository;
 
     //manager's deal with shifts
@@ -33,8 +33,8 @@ public class ShiftService {
 
         //Check if user exists
         try {
-            webclient.get()
-                    .uri("http://localhost:8081/api/user/{id}", shiftRequest.getUserId())
+            webclientBuilder.build().get()
+                    .uri("http://user-service/api/user/{id}", shiftRequest.getUserId())
                     .retrieve()
                     .bodyToMono(UserResponse.class)
                     .block(); // webclient makes a synchronous request with this
