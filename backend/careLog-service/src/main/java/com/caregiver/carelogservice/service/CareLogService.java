@@ -20,8 +20,8 @@ public class CareLogService {
 
     public void createCareLog(CareLogRequest careLogRequest) {
         CareLog careLog = CareLog.builder()
-                .category(Category.MEDICATION)
-                .description("Ate all afternoon meds")
+                .category(careLogRequest.getCategory())
+                .description(careLogRequest.getDescription())
                 .build();
 
         careLogRepository.save(careLog);
@@ -32,6 +32,13 @@ public class CareLogService {
         List<CareLog> careLogs = careLogRepository.findAll();
 
         return careLogs.stream().map(this::mapToCareLogResponse).toList();
+    }
+
+    /**
+     * Intended to clear the mongodb of all care logs.
+     */
+    public void deleteAllCareLogs() {
+        careLogRepository.deleteAll();
     }
 
     private CareLogResponse mapToCareLogResponse(CareLog carelog) {

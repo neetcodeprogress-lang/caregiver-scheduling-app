@@ -26,4 +26,10 @@ public class CareLogController {
     public List<CareLogResponse> getAllCareLogs() {
         return careLogService.getAllCareLogs();
     }
+
+    @DeleteMapping
+    @ResponseStatus(HttpStatus.OK)
+    public void deleteAllCareLogs() {
+        careLogService.deleteAllCareLogs();
+    }
 }
