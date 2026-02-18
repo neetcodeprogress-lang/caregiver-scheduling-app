@@ -6,3 +6,10 @@ user-service/target/classes/application.properties
 .DS_Store
 /schedule-service/target
 /api-gateway/target
+/discovery-server/target
+/mongo-data
+/mysql-schedule-backup
+/mysql-schedule
+/mysql-scheduling
+/mysql-user
+/notification-service/target
