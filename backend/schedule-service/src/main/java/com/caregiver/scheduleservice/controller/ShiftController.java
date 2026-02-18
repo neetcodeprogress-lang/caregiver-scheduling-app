@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/shift")
+@RequestMapping("/api/schedule/shift")
 @RequiredArgsConstructor
 public class ShiftController {
 

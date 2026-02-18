@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/availability")
+@RequestMapping("/api/schedule/availability")
 @RequiredArgsConstructor
 public class AvailabilityController {
 
@@ -32,6 +32,7 @@ public class AvailabilityController {
     }
 
     @GetMapping("/{userId}")
+    @ResponseStatus(HttpStatus.OK)
     public List<AvailabilityResponse> getAvailability(@PathVariable Integer userId) {
         return availabilityService.getAvailability(userId);
     }
