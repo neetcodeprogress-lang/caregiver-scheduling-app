@@ -3,11 +3,14 @@ package com.caregiver.scheduleservice.controller;
 import com.caregiver.scheduleservice.dto.ShiftRequest;
 import com.caregiver.scheduleservice.dto.ShiftResponse;
 import com.caregiver.scheduleservice.service.ShiftService;
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
+import io.github.resilience4j.timelimiter.annotation.TimeLimiter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 
 @RestController
 @RequestMapping("/api/schedule/shift")
@@ -18,8 +21,15 @@ public class ShiftController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public void createShift(@RequestBody ShiftRequest shiftRequest) {
-        shiftService.createShift(shiftRequest);
+    @CircuitBreaker(name = "user", fallbackMethod = "fallbackMethod")
+    @TimeLimiter(name = "user")
+    public CompletableFuture<String> createShift(@RequestBody ShiftRequest shiftRequest) {
+        return CompletableFuture.supplyAsync(() -> shiftService.createShift(shiftRequest));
+
+    }
+
+    public CompletableFuture<String> fallbackMethod(ShiftRequest shiftRequest, RuntimeException runtimeException) {
+        return CompletableFuture.supplyAsync(() -> "Oops, something went wrong. Try again later.");
     }
 
     @GetMapping

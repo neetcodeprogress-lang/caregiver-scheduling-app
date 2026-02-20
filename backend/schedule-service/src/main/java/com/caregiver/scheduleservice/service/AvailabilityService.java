@@ -31,7 +31,7 @@ public class AvailabilityService {
      * Caregiver can set their own availability.
      * @param availabilityRequest the availability request
      */
-    public void createAvailability(AvailabilityRequest availabilityRequest) {
+    public String createAvailability(AvailabilityRequest availabilityRequest) {
 
         // Check if user exists
         try {
@@ -53,7 +53,9 @@ public class AvailabilityService {
                 .build();
 
         availabilityRepository.save(availability);
+
         log.info("Availability {} was saved", availability.getId());
+        return "Availability successfully saved";
     }
 
 

@@ -29,7 +29,7 @@
 	</scm>
 
 	<modules>
-		<module>careLog-service</module>
+		<module>carelog-service</module>
 		<module>user-service</module>
 		<module>schedule-service</module>
 		<module>notification-service</module>
@@ -75,6 +75,17 @@
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
+			</plugin>
+			<plugin>
+				<groupId>com.google.cloud.tools</groupId>
+				<artifactId>jib-maven-plugin</artifactId>
+				<version>3.4.4</version>
+				<configuration>
+					<from>
+						<image>eclipse-temurin:17-jre</image>
+					</from>
+					<to><image>registry.hub.docker.com/neetcodeprogress/${project.artifactId}</image></to>
+				</configuration>
 			</plugin>
 		</plugins>
 	</build>

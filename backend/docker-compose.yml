@@ -1,0 +1,176 @@
+services:
+
+  ## Keycloak
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.5.3
+    container_name: keycloak
+    command: ["start-dev"]
+    ports:
+      - "127.0.0.1:8181:8080"
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+    volumes:
+      - keycloak_data:/opt/keycloak/data
+    restart: always
+
+  ## Mongo Docker Compose Config
+  mongo-carelog:
+    container_name: mongo-carelog
+    image: mongo:4.4.14-rc0-focal
+    restart: always
+    ports:
+      - "27017:27017"
+    expose:
+      - "27017"
+    volumes:
+      - ./mongo-data:/data/db
+
+
+  ## MySQL Docker Compose Config
+  mysql-schedule:
+    container_name: mysql-schedule
+    image: mysql:5.7
+    environment:
+      MYSQL_ROOT_PASSWORD: Test2323
+      MYSQL_DATABASE: schedule_service
+      MYSQL_USER: consoleUser
+      MYSQL_PASSWORD: Test2323
+#    healthcheck:
+#      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+#      interval: 5s
+#      timeout: 5s
+#      retries: 10
+    volumes:
+      - ./mysql-schedule:/var/lib/mysql
+#      - ./mysql-config/my.cnf:/etc/mysql/conf.d/my.cnf
+    ports:
+      - "3307:3306"
+    restart: always
+#    networks:
+#      - backend
+#    pull_policy: always
+
+  mysql-user:
+    container_name: mysql-user
+    image: mysql:5.7
+    environment:
+      MYSQL_ROOT_PASSWORD: Test2323
+      MYSQL_DATABASE: user_service
+      MYSQL_USER: consoleUser
+      MYSQL_PASSWORD: Test2323
+    volumes:
+      - ./mysql-user:/var/lib/mysql
+    ports:
+      - "3308:3306"
+    restart: always
+#    pull_policy: always
+
+
+
+  ## Eureka Server
+  discovery-server:
+#    build: ./discovery-server
+    image: neetcodeprogress/discovery-server:latest
+    container_name: discovery-server
+    ports:
+      - "8761:8761"
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+#    depends_on:
+#      - zipkin
+#    pull_policy: always
+
+  ## Gateway
+  api-gateway:
+#    build: ./api-gateway
+    image: neetcodeprogress/api-gateway:latest
+    container_name: api-gateway
+    ports:
+      - "8080:8080"
+    expose:
+      - "8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_SECURITY: TRACE
+    depends_on:
+#      - zipkin
+      - discovery-server
+#      - keycloak
+#    pull_policy: always
+
+    ## Individual services--------------------
+
+  ## schedule Docker Compose Config
+  schedule-service:
+    container_name: schedule-service
+#    build: ./schedule-service
+    image: neetcodeprogress/schedule-service:latest
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+    depends_on:
+      discovery-server:
+        condition: service_started
+#      mysql-schedule:
+#          condition: service_healthy
+      api-gateway:
+        condition: service_started
+      #Add zipkin later
+#    networks:
+#      - backend
+#    pull_policy: always
+
+  ## Carelog
+  carelog-service:
+    container_name: carelog-service
+#    build: ./carelog-service
+    image: neetcodeprogress/carelog-service:latest
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+    restart: on-failure
+    depends_on:
+      - mongo-carelog
+      - discovery-server
+      - api-gateway
+      #zipkin later
+#    pull_policy: always
+
+
+  ## User
+  user-service:
+    container_name: user-service
+#    build: ./user-service
+    image: neetcodeprogress/user-service:latest
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+    restart: on-failure
+    depends_on:
+#      - mysql-user
+      discovery-server:
+        condition: service_started
+      api-gateway:
+        condition: service_started
+    #others here
+#    pull_policy: always
+
+  ## Notification
+  notification-service:
+    container_name: notification-service
+    image: neetcodeprogress/notification-service:latest
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+    restart: on-failure
+    depends_on:
+      - api-gateway
+      - discovery-server
+#    pull_policy: always
+
+#networks:
+#  backend:
+#    driver: bridge
+
+volumes:
+  keycloak_data:
+
+
+

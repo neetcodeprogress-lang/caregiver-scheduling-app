@@ -29,7 +29,7 @@ public class ShiftService {
 
     //manager's deal with shifts
     //manager can create a shift and assign a caregiver to it
-    public void createShift(ShiftRequest shiftRequest) {
+    public String createShift(ShiftRequest shiftRequest) {
 
         //Check if user exists
         try {
@@ -79,6 +79,7 @@ public class ShiftService {
                 .build();
         shiftRepository.save(shift);
         log.info("Shift {} was saved", shift.getId());
+        return "Shift created successfully";
     }
 
     public List<ShiftResponse> getAllShifts() {
