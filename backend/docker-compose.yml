@@ -1,5 +1,12 @@
 services:
 
+  zipkin:
+    image: openzipkin/zipkin
+    container_name: zipkin
+    ports:
+      - "9411:9411"
+    restart: always
+
   ## Keycloak
   keycloak:
     image: quay.io/keycloak/keycloak:26.5.3
@@ -49,7 +56,8 @@ services:
     restart: always
 #    networks:
 #      - backend
-#    pull_policy: always
+    # always, missing,
+    pull_policy: always
 
   mysql-user:
     container_name: mysql-user
@@ -64,27 +72,29 @@ services:
     ports:
       - "3308:3306"
     restart: always
-#    pull_policy: always
+    pull_policy: always
 
 
 
   ## Eureka Server
   discovery-server:
 #    build: ./discovery-server
-    image: neetcodeprogress/discovery-server:latest
+#    image: neetcodeprogress/discovery-server:latest
+    image: localhost:5000/neetcodeprogress/discovery-server:latest
     container_name: discovery-server
     ports:
       - "8761:8761"
     environment:
       SPRING_PROFILES_ACTIVE: docker
-#    depends_on:
-#      - zipkin
-#    pull_policy: always
+    depends_on:
+      - zipkin
+    pull_policy: always
 
   ## Gateway
   api-gateway:
 #    build: ./api-gateway
-    image: neetcodeprogress/api-gateway:latest
+#    image: neetcodeprogress/api-gateway:latest
+    image: localhost:5000/neetcodeprogress/api-gateway:latest
     container_name: api-gateway
     ports:
       - "8080:8080"
@@ -94,10 +104,10 @@ services:
       SPRING_PROFILES_ACTIVE: docker
       LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_SECURITY: TRACE
     depends_on:
-#      - zipkin
+      - zipkin
       - discovery-server
-#      - keycloak
-#    pull_policy: always
+      - keycloak
+    pull_policy: always
 
     ## Individual services--------------------
 
@@ -105,7 +115,8 @@ services:
   schedule-service:
     container_name: schedule-service
 #    build: ./schedule-service
-    image: neetcodeprogress/schedule-service:latest
+#    image: neetcodeprogress/schedule-service:latest
+    image: localhost:5000/neetcodeprogress/schedule-service:latest
     environment:
       SPRING_PROFILES_ACTIVE: docker
     depends_on:
@@ -115,16 +126,19 @@ services:
 #          condition: service_healthy
       api-gateway:
         condition: service_started
-      #Add zipkin later
+      zipkin:
+        condition: service_started
 #    networks:
 #      - backend
-#    pull_policy: always
+    pull_policy: always
 
   ## Carelog
   carelog-service:
     container_name: carelog-service
 #    build: ./carelog-service
-    image: neetcodeprogress/carelog-service:latest
+#    image: neetcodeprogress/carelog-service:latest
+    image: localhost:5000/neetcodeprogress/carelog-service:latest
+
     environment:
       SPRING_PROFILES_ACTIVE: docker
     restart: on-failure
@@ -132,15 +146,16 @@ services:
       - mongo-carelog
       - discovery-server
       - api-gateway
-      #zipkin later
-#    pull_policy: always
+      - zipkin
+    pull_policy: always
 
 
   ## User
   user-service:
     container_name: user-service
 #    build: ./user-service
-    image: neetcodeprogress/user-service:latest
+#    image: neetcodeprogress/user-service:latest
+    image: localhost:5000/neetcodeprogress/user-service:latest
     environment:
       SPRING_PROFILES_ACTIVE: docker
     restart: on-failure
@@ -150,20 +165,23 @@ services:
         condition: service_started
       api-gateway:
         condition: service_started
-    #others here
-#    pull_policy: always
+      zipkin:
+        condition: service_started
+    pull_policy: always
 
   ## Notification
   notification-service:
     container_name: notification-service
-    image: neetcodeprogress/notification-service:latest
+#    image: neetcodeprogress/notification-service:latest
+    image: localhost:5000/neetcodeprogress/notification-service:latest
     environment:
       SPRING_PROFILES_ACTIVE: docker
     restart: on-failure
     depends_on:
       - api-gateway
       - discovery-server
-#    pull_policy: always
+      - zipkin
+    pull_policy: always
 
 #networks:
 #  backend:
