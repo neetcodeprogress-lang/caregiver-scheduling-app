@@ -13,7 +13,7 @@ services:
     container_name: keycloak
     command: ["start-dev"]
     ports:
-      - "127.0.0.1:8181:8080"
+      - "8181:8080"
     environment:
       KC_BOOTSTRAP_ADMIN_USERNAME: admin
       KC_BOOTSTRAP_ADMIN_PASSWORD: admin
@@ -182,10 +182,6 @@ services:
       - discovery-server
       - zipkin
     pull_policy: always
-
-#networks:
-#  backend:
-#    driver: bridge
 
 volumes:
   keycloak_data:
