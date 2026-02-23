@@ -1,18 +1,51 @@
 services:
 
+  zipkin:
+    image: openzipkin/zipkin
+    container_name: zipkin
+    ports:
+      - "9411:9411"
+    restart: always
+
   ## Keycloak
   keycloak:
     image: quay.io/keycloak/keycloak:26.5.3
     container_name: keycloak
-    command: ["start-dev"]
+    command: ["start-dev", "--import-realm"]
     ports:
-      - "127.0.0.1:8181:8080"
+      - "8080:8080"
     environment:
+      # Database Connection
+      # replaces DB_VENDOR, and also KEYCLOAK_ADMIN properties
+      KC_DB: mysql
+      KC_DB_URL: jdbc:mysql://mysql-keycloak:3306/keycloak_caregiver
+      KC_DB_USERNAME: consoleUser
+      KC_DB_PASSWORD: Test2323
+      # Security (Recommended for dev)
+      KC_HOSTNAME_STRICT: "false"
+      KC_HTTP_ENABLED: "true"
+
+      # Admin Credentials (New syntax)
       KC_BOOTSTRAP_ADMIN_USERNAME: admin
       KC_BOOTSTRAP_ADMIN_PASSWORD: admin
     volumes:
-      - keycloak_data:/opt/keycloak/data
-    restart: always
+      - ./realms/:/opt/keycloak/data/import/
+    depends_on:
+      - mysql-keycloak
+
+  ## Keycloak mysql
+  mysql-keycloak:
+    container_name: mysql-keycloak
+    image: mysql:8.0
+    volumes:
+      - ./keycloak_mysql_data:/var/lib/mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: Test2323
+      MYSQL_DATABASE: keycloak_caregiver
+      MYSQL_USER: consoleUser
+      MYSQL_PASSWORD: Test2323
+      #Allow connection?
+      MYSQL_ROOT_HOST: '%'
 
   ## Mongo Docker Compose Config
   mongo-carelog:
@@ -49,7 +82,8 @@ services:
     restart: always
 #    networks:
 #      - backend
-#    pull_policy: always
+    # always, missing,
+    pull_policy: always
 
   mysql-user:
     container_name: mysql-user
@@ -64,40 +98,42 @@ services:
     ports:
       - "3308:3306"
     restart: always
-#    pull_policy: always
+    pull_policy: always
 
 
 
   ## Eureka Server
   discovery-server:
 #    build: ./discovery-server
-    image: neetcodeprogress/discovery-server:latest
+#    image: neetcodeprogress/discovery-server:latest
+    image: localhost:5000/neetcodeprogress/discovery-server:latest
     container_name: discovery-server
     ports:
       - "8761:8761"
     environment:
       SPRING_PROFILES_ACTIVE: docker
-#    depends_on:
-#      - zipkin
-#    pull_policy: always
+    depends_on:
+      - zipkin
+    pull_policy: always
 
   ## Gateway
   api-gateway:
 #    build: ./api-gateway
-    image: neetcodeprogress/api-gateway:latest
+#    image: neetcodeprogress/api-gateway:latest
+    image: localhost:5000/neetcodeprogress/api-gateway:latest
     container_name: api-gateway
     ports:
-      - "8080:8080"
+      - "8181:8080"
     expose:
-      - "8080"
+      - "8181"
     environment:
       SPRING_PROFILES_ACTIVE: docker
       LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_SECURITY: TRACE
     depends_on:
-#      - zipkin
+      - zipkin
       - discovery-server
-#      - keycloak
-#    pull_policy: always
+      - keycloak
+    pull_policy: always
 
     ## Individual services--------------------
 
@@ -105,7 +141,8 @@ services:
   schedule-service:
     container_name: schedule-service
 #    build: ./schedule-service
-    image: neetcodeprogress/schedule-service:latest
+#    image: neetcodeprogress/schedule-service:latest
+    image: localhost:5000/neetcodeprogress/schedule-service:latest
     environment:
       SPRING_PROFILES_ACTIVE: docker
     depends_on:
@@ -115,16 +152,17 @@ services:
 #          condition: service_healthy
       api-gateway:
         condition: service_started
-      #Add zipkin later
-#    networks:
-#      - backend
-#    pull_policy: always
+      zipkin:
+        condition: service_started
+    pull_policy: always
 
   ## Carelog
   carelog-service:
     container_name: carelog-service
 #    build: ./carelog-service
-    image: neetcodeprogress/carelog-service:latest
+#    image: neetcodeprogress/carelog-service:latest
+    image: localhost:5000/neetcodeprogress/carelog-service:latest
+
     environment:
       SPRING_PROFILES_ACTIVE: docker
     restart: on-failure
@@ -132,15 +170,16 @@ services:
       - mongo-carelog
       - discovery-server
       - api-gateway
-      #zipkin later
-#    pull_policy: always
+      - zipkin
+    pull_policy: always
 
 
   ## User
   user-service:
     container_name: user-service
 #    build: ./user-service
-    image: neetcodeprogress/user-service:latest
+#    image: neetcodeprogress/user-service:latest
+    image: localhost:5000/neetcodeprogress/user-service:latest
     environment:
       SPRING_PROFILES_ACTIVE: docker
     restart: on-failure
@@ -150,24 +189,23 @@ services:
         condition: service_started
       api-gateway:
         condition: service_started
-    #others here
-#    pull_policy: always
+      zipkin:
+        condition: service_started
+    pull_policy: always
 
   ## Notification
   notification-service:
     container_name: notification-service
-    image: neetcodeprogress/notification-service:latest
+#    image: neetcodeprogress/notification-service:latest
+    image: localhost:5000/neetcodeprogress/notification-service:latest
     environment:
       SPRING_PROFILES_ACTIVE: docker
     restart: on-failure
     depends_on:
       - api-gateway
       - discovery-server
-#    pull_policy: always
-
-#networks:
-#  backend:
-#    driver: bridge
+      - zipkin
+    pull_policy: always
 
 volumes:
   keycloak_data:
