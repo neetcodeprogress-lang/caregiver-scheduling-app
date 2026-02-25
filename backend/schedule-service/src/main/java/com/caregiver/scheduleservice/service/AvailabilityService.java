@@ -3,11 +3,14 @@ package com.caregiver.scheduleservice.service;
 import com.caregiver.scheduleservice.dto.AvailabilityRequest;
 import com.caregiver.scheduleservice.dto.AvailabilityResponse;
 import com.caregiver.scheduleservice.dto.UserResponse;
+import com.caregiver.scheduleservice.event.AvailabilityCreatedEvent;
 import com.caregiver.scheduleservice.model.Availability;
 import com.caregiver.scheduleservice.repository.AvailabilityRepository;
+import io.micrometer.tracing.Tracer;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 
 import org.springframework.web.reactive.function.client.WebClient;
@@ -23,8 +26,9 @@ import java.util.Optional;
 public class AvailabilityService {
 
     private final AvailabilityRepository availabilityRepository;
-
+    private final Tracer tracer;
     private final WebClient.Builder webclientBuilder;
+    private final KafkaTemplate kafkaTemplate;
 
 
     /**
@@ -53,7 +57,7 @@ public class AvailabilityService {
                 .build();
 
         availabilityRepository.save(availability);
-
+        kafkaTemplate.send("notificationTopic", new AvailabilityCreatedEvent(availability.getId()));
         log.info("Availability {} was saved", availability.getId());
         return "Availability successfully saved";
     }

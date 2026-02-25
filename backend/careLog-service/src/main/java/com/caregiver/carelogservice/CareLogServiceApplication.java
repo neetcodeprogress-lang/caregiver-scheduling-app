@@ -16,4 +16,7 @@ public class CareLogServiceApplication {
         SpringApplication.run(CareLogServiceApplication.class, args);
     }
 
+
+
 }
+

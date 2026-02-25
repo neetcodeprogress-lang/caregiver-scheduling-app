@@ -3,13 +3,16 @@ package com.caregiver.scheduleservice.service;
 import com.caregiver.scheduleservice.dto.ShiftRequest;
 import com.caregiver.scheduleservice.dto.ShiftResponse;
 import com.caregiver.scheduleservice.dto.UserResponse;
+import com.caregiver.scheduleservice.event.ShiftCreatedEvent;
 import com.caregiver.scheduleservice.model.Availability;
 import com.caregiver.scheduleservice.model.Shift;
 import com.caregiver.scheduleservice.repository.AvailabilityRepository;
 import com.caregiver.scheduleservice.repository.ShiftRepository;
+import io.micrometer.tracing.Tracer;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 import org.springframework.web.server.ResponseStatusException;
@@ -26,10 +29,13 @@ public class ShiftService {
     private final ShiftRepository shiftRepository;
     private final WebClient.Builder webclientBuilder;
     private final AvailabilityRepository availabilityRepository;
+    private final Tracer tracer;
+    private final KafkaTemplate kafkaTemplate;
 
     //manager's deal with shifts
     //manager can create a shift and assign a caregiver to it
     public String createShift(ShiftRequest shiftRequest) {
+
 
         //Check if user exists
         try {
@@ -78,6 +84,7 @@ public class ShiftService {
                 .end(shiftRequest.getEnd())
                 .build();
         shiftRepository.save(shift);
+        kafkaTemplate.send("notificationTopic", new ShiftCreatedEvent(shift.getId()));
         log.info("Shift {} was saved", shift.getId());
         return "Shift created successfully";
     }

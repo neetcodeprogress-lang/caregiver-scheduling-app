@@ -15,3 +15,7 @@ user-service/target/classes/application.properties
 /mysql-schedule
 
 /keycloak_mysql_data
+/grafana
+/discovery-server/target
+/discovery-server/target
+/discovery-server/target

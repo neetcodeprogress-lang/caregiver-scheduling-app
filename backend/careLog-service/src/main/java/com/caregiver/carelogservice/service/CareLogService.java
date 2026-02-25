@@ -2,11 +2,13 @@ package com.caregiver.carelogservice.service;
 
 import com.caregiver.carelogservice.dto.CareLogRequest;
 import com.caregiver.carelogservice.dto.CareLogResponse;
+import com.caregiver.carelogservice.event.CareLogCreatedEvent;
 import com.caregiver.carelogservice.model.CareLog;
 import com.caregiver.carelogservice.model.Category;
 import com.caregiver.carelogservice.repository.CareLogRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -17,6 +19,7 @@ import java.util.List;
 public class CareLogService {
 
     private final CareLogRepository careLogRepository;
+    private final KafkaTemplate kafkaTemplate;
 
     public void createCareLog(CareLogRequest careLogRequest) {
         CareLog careLog = CareLog.builder()
@@ -25,6 +28,7 @@ public class CareLogService {
                 .build();
 
         careLogRepository.save(careLog);
+        kafkaTemplate.send("notificationTopic", new CareLogCreatedEvent(careLog.getId()));
         log.info("CareLog {} was saved", careLog.getId());
     }
 
