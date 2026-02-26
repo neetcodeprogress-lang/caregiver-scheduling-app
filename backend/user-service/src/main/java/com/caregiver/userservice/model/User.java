@@ -20,5 +20,8 @@ public class User {
     @Enumerated(EnumType.STRING)
     private Title title;
 
+    //if user provides this, they receive sms notifications via Twilio
+    private String phoneNumber;
+
 
 }

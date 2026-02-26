@@ -37,26 +37,24 @@ public class ShiftService {
     public String createShift(ShiftRequest shiftRequest) {
 
 
-        //Check if user exists
-        try {
-            webclientBuilder.build().get()
-                    .uri("http://user-service/api/user/{id}", shiftRequest.getUserId())
-                    .retrieve()
-                    .bodyToMono(UserResponse.class)
-                    .block(); // webclient makes a synchronous request with this
-        } catch (WebClientResponseException.NotFound e) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "User does not exist");
-        }
+        // Check if user exists; exception handled by global exception advice
+        UserResponse user = webclientBuilder.build().get()
+                .uri("http://user-service/api/user/{id}", shiftRequest.getUserId())
+                .retrieve()
+                .bodyToMono(UserResponse.class)
+                .block(); // webclient makes a synchronous request with this
 
         // check if place im trying to make a shift at is actually
         // a part of their availability
 
-        //Convert to day of the week
+        // convert to day of the week
         DayOfWeek day = shiftRequest.getDate().getDayOfWeek();
-        //Get all availability rows for that user
+
+        // get all availability rows for that user
         List<Availability> availabilityList =
                 availabilityRepository.findAllByUserId(shiftRequest.getUserId());
-        //Filter to matching day
+
+        // filter to matching day
         Availability availabilityForDay = availabilityList.stream()
                 .filter(a -> a.getDay() == day)
                 .findFirst()
@@ -64,7 +62,10 @@ public class ShiftService {
                         HttpStatus.BAD_REQUEST,
                         "Caregiver has no availability on " + day
                 ));
-        //Check time range
+
+        //TODO: Create custom exceptions for this and add to global controller advice
+
+        // check time range
         boolean valid =
                 !shiftRequest.getStart().isBefore(availabilityForDay.getStart()) &&
                         !shiftRequest.getEnd().isAfter(availabilityForDay.getEnd());
@@ -84,7 +85,7 @@ public class ShiftService {
                 .end(shiftRequest.getEnd())
                 .build();
         shiftRepository.save(shift);
-        kafkaTemplate.send("notificationTopic", new ShiftCreatedEvent(shift.getId()));
+        kafkaTemplate.send("notificationTopic", new ShiftCreatedEvent(shift.getId(), user.getPhoneNumber()));
         log.info("Shift {} was saved", shift.getId());
         return "Shift created successfully";
     }

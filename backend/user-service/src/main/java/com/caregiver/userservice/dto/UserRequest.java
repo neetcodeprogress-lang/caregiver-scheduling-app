@@ -13,4 +13,5 @@ import lombok.NoArgsConstructor;
 public class UserRequest {
     private String username;
     private Title title;
+    private String phoneNumber;
 }

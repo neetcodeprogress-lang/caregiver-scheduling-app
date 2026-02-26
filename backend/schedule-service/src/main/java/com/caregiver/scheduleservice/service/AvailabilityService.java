@@ -37,16 +37,12 @@ public class AvailabilityService {
      */
     public String createAvailability(AvailabilityRequest availabilityRequest) {
 
-        // Check if user exists
-        try {
+        // Check if user exists; exception handled by global exception advice
             webclientBuilder.build().get()
                     .uri("http://user-service/api/user/{id}", availabilityRequest.getUserId())
                     .retrieve()
                     .bodyToMono(UserResponse.class)
                     .block(); // webclient makes a synchronous request with this
-        } catch (WebClientResponseException.NotFound e) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "User does not exist");
-        }
 
 
         Availability availability = Availability.builder()
@@ -66,6 +62,7 @@ public class AvailabilityService {
     //manager and caregiver can get the availability
 
     //TODO #2: Change getAvailability exception to a custmo one, also make controller advice
+    //TODO #3: Might have to change userId from Integer to String? when utilizing keycloak user id's
     /**
      * Manager or Caregiver can get the caregiver's availability by id.
      * @param userId -> The userId

@@ -18,5 +18,7 @@ public class UserResponse {
 
     private Title title;
 
+    private String phoneNumber;
+
 }
 

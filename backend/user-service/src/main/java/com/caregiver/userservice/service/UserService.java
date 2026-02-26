@@ -24,10 +24,13 @@ public class UserService {
         User user = User.builder()
                 .username(userRequest.getUsername())
                 .title(userRequest.getTitle())
+                .phoneNumber(userRequest.getPhoneNumber())
                 .build();
 
         userRepo.save(user);
         log.info("User {} was saved", user.getId());
+        //TODO Remove below log
+        log.info("phone number userRequest in userService: {}", userRequest.getPhoneNumber());
     }
 
     public List<UserResponse> getAllUsers() {
@@ -50,6 +53,7 @@ public class UserService {
                 .id(user.getId())
                 .username(user.getUsername())
                 .title(user.getTitle())
+                .phoneNumber(user.getPhoneNumber())
                 .build();
     }
 }

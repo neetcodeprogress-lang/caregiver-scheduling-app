@@ -223,6 +223,9 @@ services:
     image: localhost:5000/neetcodeprogress/notification-service:latest
     environment:
       SPRING_PROFILES_ACTIVE: docker
+      TWILIO_ACCOUNT_SID: ${TWILIO_ACCOUNT_SID}
+      TWILIO_AUTH_TOKEN: ${TWILIO_AUTH_TOKEN}
+      TWILIO_PHONE_NUMBER: ${TWILIO_PHONE_NUMBER} # This is the Number we are sending from
     restart: on-failure
     depends_on:
       - api-gateway
