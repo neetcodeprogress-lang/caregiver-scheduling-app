@@ -15,7 +15,7 @@ public class User {
     private Integer id;
 
     @Column(unique = true)
-    private String username;
+    private String email;
 
     @Enumerated(EnumType.STRING)
     private Title title;

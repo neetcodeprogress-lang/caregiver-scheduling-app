@@ -22,7 +22,7 @@ public class UserService {
 
     public void createUser(UserRequest userRequest) {
         User user = User.builder()
-                .username(userRequest.getUsername())
+                .email(userRequest.getEmail())
                 .title(userRequest.getTitle())
                 .phoneNumber(userRequest.getPhoneNumber())
                 .build();
@@ -51,7 +51,7 @@ public class UserService {
     private UserResponse mapToUserResponse(User user) {
         return UserResponse.builder()
                 .id(user.getId())
-                .username(user.getUsername())
+                .email(user.getEmail())
                 .title(user.getTitle())
                 .phoneNumber(user.getPhoneNumber())
                 .build();

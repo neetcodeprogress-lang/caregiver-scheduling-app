@@ -11,7 +11,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class UserRequest {
-    private String username;
+    private String email;
     private Title title;
     private String phoneNumber;
 }
