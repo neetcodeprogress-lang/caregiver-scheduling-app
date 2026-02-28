@@ -17,6 +17,7 @@ import java.util.concurrent.CompletableFuture;
 @RestController
 @RequestMapping("/api/schedule/availability")
 @RequiredArgsConstructor
+@CrossOrigin(origins = "http://localhost:3001")
 public class AvailabilityController {
 
     private final AvailabilityService availabilityService;

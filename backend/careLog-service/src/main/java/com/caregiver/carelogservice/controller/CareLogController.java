@@ -12,6 +12,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/carelog")
 @RequiredArgsConstructor
+@CrossOrigin(origins = "http://localhost:3001")
 public class CareLogController {
     private final CareLogService careLogService;
 
