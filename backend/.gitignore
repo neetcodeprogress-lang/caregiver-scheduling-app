@@ -19,3 +19,4 @@ user-service/target/classes/application.properties
 /discovery-server/target
 /discovery-server/target
 /discovery-server/target
+.env
