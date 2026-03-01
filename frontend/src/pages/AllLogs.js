@@ -1,50 +1,68 @@
-import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { useState, useEffect, useCallback } from "react";
 import { Button } from "react-bootstrap";
 import LogList from "../logs/LogList";
 import { keycloak } from "../App";
+import CareLogModal from "../logs/CareLogModal";
 
 export default function AllLogs() {
   const [isLoading, setIsLoading] = useState(true);
   const [loadedLogs, setLoadedLogs] = useState([]);
+  const [showModal, setShowModal] = useState(false);
 
-  useEffect(() => {
+  //change from useEffect to callback so can call it after saving a new log
+  const fetchLogs = useCallback(() => {
     setIsLoading(true);
 
     fetch("http://localhost:8181/api/carelog", {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
-        "Authorization": `Bearer ${keycloak.token}`
+        Authorization: `Bearer ${keycloak.token}`,
       },
     })
       .then((response) => {
-        if(!response.ok) {
-            return response.text().then(text => {throw new Error(`Status ${response.status}: ${text}`)});
+        if (!response.ok) {
+          return response.text().then((text) => {
+            throw new Error(`Status ${response.status}: ${text}`);
+          });
         }
         return response.json();
       })
       .then((data) => {
-        //check console see what this says
-        console.log("Data received: " , data);
         setLoadedLogs(data);
         setIsLoading(false);
       });
   }, []);
 
-  if(isLoading) {
+  useEffect(() => {
+    fetchLogs();
+  }, [fetchLogs]);
+
+  if (isLoading) {
     return (
-        <section>
-            <p>Loading...</p>
-        </section>
+      <section>
+        <p>Loading...</p>
+      </section>
     );
   }
 
   return (
-    <section>
+    <section className="container mt-4">
+      <div className="d-flex justify-content-between align-items-center mb-3">
         <h2>Care Giver Logs</h2>
-        <LogList logs={loadedLogs}/>
-        <Button variant="outline-dark">Enter new log</Button>
+        <Button variant="outline-dark" onClick={() => setShowModal(true)}>
+          Create new log
+        </Button>
+      </div>
+
+      {isLoading ? <p>Loading...</p> : <LogList logs={loadedLogs} />}
+
+        {/* Child component */}
+      <CareLogModal
+        show={showModal}
+        handleClose={() => setShowModal(false)}
+        onSuccess={fetchLogs} //refresh list after saving
+      />
     </section>
   );
 }
