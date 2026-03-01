@@ -32,5 +32,5 @@ public class CareLog {
     private Instant modifiedAt;
 
     //maybe later have a log that determines who wrote it, like caregiverId
-    //same for the person being taken care of, like careRecepient
+    //same for the person being taken care of, like careRecipient
 }

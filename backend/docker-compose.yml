@@ -59,7 +59,7 @@ services:
       interval: 3s      # Fast checks for rapid startup
       timeout: 2s
       retries: 10       # Try 10 times
-      start_period: 140s # Give it a head start before failing
+      start_period: 140s # Give it a head start?
     volumes:
       - ./realms/:/opt/keycloak/data/import/
     depends_on:
