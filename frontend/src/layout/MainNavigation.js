@@ -8,13 +8,18 @@ import { useContext } from "react";
 import { Link } from "react-router-dom";
 import { keycloak } from "../App";
 
-function MainNavigation({ children }) {
+function MainNavigation(props) {
   const handleLogout = () => {
     //Redirects to logout then home page
     keycloak.logout({
       redirectUri: window.location.origin,
     });
   };
+
+  //if user is missing, avoid title error
+  if (!props.localUser) {
+    return null;
+  }
 
   return (
     //bg -> background
@@ -28,9 +33,16 @@ function MainNavigation({ children }) {
         Logs
       </Navbar.Brand>
 
-      <Navbar.Brand as={Link} to="/favorites">
-        Schedule
-      </Navbar.Brand>
+      {props.localUser.title?.toUpperCase() === "CAREGIVER" && (
+        <Navbar.Brand as={Link} to="/availability">
+          My Availability
+        </Navbar.Brand>
+      )}
+
+      {props.localUser.title?.toUpperCase() === "MANAGER" && (
+        <Navbar.Brand as={Link} to="/shifts">Shifts</Navbar.Brand>
+      )}
+
       <Navbar.Collapse className="justify-content-end">
         <Button variant="outline-danger" size="sm" onClick={handleLogout}>
           Logout

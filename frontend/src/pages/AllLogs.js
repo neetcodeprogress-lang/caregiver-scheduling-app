@@ -58,6 +58,7 @@ export default function AllLogs() {
       {isLoading ? <p>Loading...</p> : <LogList logs={loadedLogs} />}
 
         {/* Child component */}
+    
       <CareLogModal
         show={showModal}
         handleClose={() => setShowModal(false)}

@@ -3,7 +3,7 @@ import MainNavigation from "./MainNavigation";
 function Layout(props) {
     return(
         <div>
-            <MainNavigation />
+            <MainNavigation localUser={props.localUser}/>
             <main>{props.children}</main>
         </div>
     );
