@@ -32,9 +32,9 @@ public class CareLogService {
         log.info("CareLog {} was saved", careLog.getId());
     }
 
+    //sorted by most recent create date: findAllByOrderByCreatedAtDesc
     public List<CareLogResponse> getAllCareLogs() {
-        List<CareLog> careLogs = careLogRepository.findAll();
-
+        List<CareLog> careLogs = careLogRepository.findAllByOrderByCreatedAtDesc();
         return careLogs.stream().map(this::mapToCareLogResponse).toList();
     }
 

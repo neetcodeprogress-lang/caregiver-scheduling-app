@@ -30,6 +30,7 @@ public class UserController {
         return userService.getAllUsers();
     }
 
+    @DeleteMapping
     public void deleteAllUsers() {
         userService.deleteAllUsers();
     }
