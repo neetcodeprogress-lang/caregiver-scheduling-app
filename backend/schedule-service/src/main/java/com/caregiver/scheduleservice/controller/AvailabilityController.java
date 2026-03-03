@@ -24,10 +24,7 @@ import java.util.concurrent.CompletableFuture;
 public class AvailabilityController {
 
     private final AvailabilityService availabilityService;
-//    private final WebClient webclient;
 
-
-    //TODO: Either reformat to adjust for keycloakid(X-User-Id) or just use the below and remove
 //    @PostMapping
 //    @ResponseStatus(HttpStatus.CREATED)
 //    @CircuitBreaker(name = "user", fallbackMethod = "fallbackMethod")

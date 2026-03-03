@@ -56,8 +56,6 @@ public class SecurityConfig {
     //avoid 401 unauthorized in 3001/logs?
     @Bean
     public ReactiveJwtDecoder jwtDecoder() {
-        // This decoder only checks the signature using the public keys.
-        // It does NOT perform the strict 'iss' claim check.
         return NimbusReactiveJwtDecoder.withJwkSetUri("http://keycloak:8080/realms/caregiver-parent/protocol/openid-connect/certs")
                 .build();
     }

@@ -9,6 +9,7 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtAut
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ServerWebExchange;
 
+//header filter, to solve / help keycloak mapping to user service
 @Component
 @Slf4j
 public class UserHeaderFilter extends AbstractGatewayFilterFactory<Object> {

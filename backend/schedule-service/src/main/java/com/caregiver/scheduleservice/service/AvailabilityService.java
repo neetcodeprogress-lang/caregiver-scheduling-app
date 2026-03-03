@@ -4,6 +4,7 @@ import com.caregiver.scheduleservice.dto.AvailabilityRequest;
 import com.caregiver.scheduleservice.dto.AvailabilityResponse;
 import com.caregiver.scheduleservice.dto.UserResponse;
 import com.caregiver.scheduleservice.event.AvailabilityCreatedEvent;
+import com.caregiver.scheduleservice.exceptions.AvailabilityNotFoundException;
 import com.caregiver.scheduleservice.model.Availability;
 import com.caregiver.scheduleservice.repository.AvailabilityRepository;
 import io.micrometer.tracing.Tracer;
@@ -31,7 +32,7 @@ public class AvailabilityService {
     private final WebClient.Builder webclientBuilder;
     private final KafkaTemplate kafkaTemplate;
 
-    //TODO: Either reformat to adjust for keycloakid(X-User-Id) or just use the below and remove
+    //either reformat to adjust for keycloakid(X-User-Id) or just use the below and remove
 //    /**
 //     * Caregiver can set their own availability.
 //     * @param availabilityRequest the availability request
@@ -62,16 +63,11 @@ public class AvailabilityService {
 
     //manager and caregiver can get the availability
 
-    //TODO #2: Change getAvailability exception to a custmo one, also make controller advice
-    /**
-     * Manager or Caregiver can get the caregiver's availability by id.
-     * @param userId -> The userId
-     */
     public List<AvailabilityResponse> getAvailability(Integer userId) {
         List<Availability> list = availabilityRepository.findAllByUserId(userId);
 
         if (list.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No availability found for user " + userId);
+            throw new AvailabilityNotFoundException("No availability found for user " + userId);
         }
 
         return list.stream()
