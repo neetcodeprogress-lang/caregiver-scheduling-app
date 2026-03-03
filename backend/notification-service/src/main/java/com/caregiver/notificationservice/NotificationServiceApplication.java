@@ -39,7 +39,7 @@ public class NotificationServiceApplication {
 //    @KafkaListener(topics="notificationTopic")
     @KafkaHandler
     public void handleAvailability(AvailabilityCreatedEvent availabilityCreatedEvent) {
-        log.info("Availability has been created - {}", availabilityCreatedEvent.getAvailabilityId());
+        log.info("Availability has been created - {}", availabilityCreatedEvent.getKeycloakId());
     }
 
     @KafkaHandler
