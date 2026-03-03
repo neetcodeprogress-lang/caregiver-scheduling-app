@@ -8,8 +8,8 @@ export default function Home() {
 
     <h5>Schedule section:</h5>
     <p>
-        Caregivers: Click the 'Schedule' section to set availability 
-        and see scheduled shifts
+        Caregivers: Click the 'My Availability' section to set Availability.
+        Click the Schedule section to see your scheduled shifts
     </p>
     <p>
         Managers: Click the 'Schedule' section to see caregivers' 

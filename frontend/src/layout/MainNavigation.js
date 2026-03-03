@@ -39,9 +39,12 @@ function MainNavigation(props) {
         </Navbar.Brand>
       )}
 
-      {props.localUser.title?.toUpperCase() === "MANAGER" && (
-        <Navbar.Brand as={Link} to="/shifts">Shifts</Navbar.Brand>
-      )}
+      {/* {props.localUser.title?.toUpperCase() === "MANAGER" && (
+      )} */}
+
+      <Navbar.Brand as={Link} to="/shifts">
+        Shifts
+      </Navbar.Brand>
 
       <Navbar.Collapse className="justify-content-end">
         <Button variant="outline-danger" size="sm" onClick={handleLogout}>
