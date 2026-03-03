@@ -20,6 +20,8 @@ public class Shift {
     private Integer id;
     @Column(nullable = false)
     private Integer userId;
+
+    private String keycloakId;
     private LocalDate date;
     private LocalTime start;
     private LocalTime end;

@@ -4,6 +4,7 @@ import com.caregiver.scheduleservice.dto.ShiftRequest;
 import com.caregiver.scheduleservice.dto.ShiftResponse;
 import com.caregiver.scheduleservice.dto.UserResponse;
 import com.caregiver.scheduleservice.event.ShiftCreatedEvent;
+import com.caregiver.scheduleservice.exceptions.ShiftNotFoundException;
 import com.caregiver.scheduleservice.model.Availability;
 import com.caregiver.scheduleservice.model.Shift;
 import com.caregiver.scheduleservice.repository.AvailabilityRepository;
@@ -36,6 +37,8 @@ public class ShiftService {
     //manager can create a shift and assign a caregiver to it
     public String createShift(ShiftRequest shiftRequest) {
 
+        // convert to day of the week
+        DayOfWeek day = shiftRequest.getDate().getDayOfWeek();
 
         // Check if user exists; exception handled by global exception advice
         UserResponse user = webclientBuilder.build().get()
@@ -47,28 +50,28 @@ public class ShiftService {
         // check if place im trying to make a shift at is actually
         // a part of their availability
 
-        // convert to day of the week
-        DayOfWeek day = shiftRequest.getDate().getDayOfWeek();
 
-        // get all availability rows for that user
-        List<Availability> availabilityList =
-                availabilityRepository.findAllByUserId(shiftRequest.getUserId());
-
-        // filter to matching day
-        Availability availabilityForDay = availabilityList.stream()
-                .filter(a -> a.getDay() == day)
-                .findFirst()
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.BAD_REQUEST,
-                        "Caregiver has no availability on " + day
-                ));
-
-        //TODO: Create custom exceptions for this and add to global controller advice
+//        // get all availability rows for that user
+//        List<Availability> availabilityList =
+//                availabilityRepository.findAllByUserId(shiftRequest.getUserId());
+//
+//        // filter to matching day
+//        Availability availabilityForDay = availabilityList.stream()
+//                .filter(a -> a.getDay() == day)
+//                .findFirst()
+//                .orElseThrow(() -> new ResponseStatusException(
+//                        HttpStatus.BAD_REQUEST,
+//                        "Caregiver has no availability on " + day
+//                ));
+        String verifiedKeycloakId = user.getKeycloakId(); // should be caught by advice
+        Availability availability = availabilityRepository
+                .findByKeycloakIdAndDay(verifiedKeycloakId, day)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "User is not available on this day"));
 
         // check time range
         boolean valid =
-                !shiftRequest.getStart().isBefore(availabilityForDay.getStart()) &&
-                        !shiftRequest.getEnd().isAfter(availabilityForDay.getEnd());
+                !shiftRequest.getStart().isBefore(availability.getStart()) &&
+                        !shiftRequest.getEnd().isAfter(availability.getEnd());
 
         if (!valid) {
             throw new ResponseStatusException(
@@ -77,9 +80,19 @@ public class ShiftService {
             );
         }
 
-        //Create the shift if above two passes
+        List<Shift> existingShifts = shiftRepository.findByUserIdAndDate(shiftRequest.getUserId(), shiftRequest.getDate());
+
+        boolean overlaps = existingShifts.stream().anyMatch(s ->
+                shiftRequest.getStart().isBefore(s.getEnd()) && s.getStart().isBefore(shiftRequest.getEnd())
+        );
+
+        if (overlaps) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Shift overlaps with an existing scheduled shift");
+        }
+
         Shift shift = Shift.builder()
                 .userId(shiftRequest.getUserId())
+                .keycloakId(verifiedKeycloakId)
                 .date(shiftRequest.getDate())
                 .start(shiftRequest.getStart())
                 .end(shiftRequest.getEnd())
@@ -95,14 +108,31 @@ public class ShiftService {
         return shifts.stream().map(this::mapToShiftResponse).toList();
     }
 
+
+    public void deleteShift(Integer id) {
+        if (!shiftRepository.existsById(id)) {
+            throw new ShiftNotFoundException("Shift not found");
+        }
+        shiftRepository.deleteById(id);
+        log.info("Shift {} deleted", id);
+    }
+
+
     private ShiftResponse mapToShiftResponse(Shift shift) {
         return ShiftResponse.builder()
                 .id(shift.getId())
                 .userId(shift.getUserId())
+                .keycloakId(shift.getKeycloakId())
                 .date(shift.getDate())
                 .start(shift.getStart())
                 .end(shift.getEnd())
                 .build();
     }
 
+    public List<ShiftResponse> getShiftsByKeycloakId(String kId) {
+        return shiftRepository.findByKeycloakId(kId)
+                .stream()
+                .map(this::mapToShiftResponse)
+                .toList();
+    }
 }
