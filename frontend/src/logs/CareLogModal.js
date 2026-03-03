@@ -3,7 +3,7 @@ import { Button, Form, Modal } from 'react-bootstrap';
 import { keycloak } from "../App";
 
 const CareLogModal = ({ show, handleClose, onSuccess }) => {
-    //Default category to OTHER
+    //Default the category to OTHER
   const [formData, setFormData] = useState({ category: 'OTHER', description: '' });
 
   const handleSave = async () => {

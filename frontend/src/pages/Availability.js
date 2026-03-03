@@ -42,11 +42,11 @@ export default function Availability({ localUser, token }) {
       if (response.ok) {
         const data = await response.json();
 
-        // Map the array [ {day: "MONDAY", start: "09:00"...} ] to a lookup object
+        // Map the array --> [ {day: "MONDAY", start: "09:00"...} ] to a lookup object
         const mappedSchedule = {};
         data.forEach((item) => {
           mappedSchedule[item.day] = {
-            start: item.start ? item.start.substring(0, 5): "", // Format to HH:mm for HTML5 input
+            start: item.start ? item.start.substring(0, 5): "", // Format to HH:mm 
             end: item.end ? item.end.substring(0, 5) : "",
           };
         });
@@ -106,7 +106,6 @@ export default function Availability({ localUser, token }) {
   if (loading) return <p>Loading...</p>;
 
   return (
-    // <Container className="mt-4">
     <Card className="shadow">
       <Card.Header className="bg-dark text-white">
         <h5>My Availability</h5>
@@ -170,6 +169,5 @@ export default function Availability({ localUser, token }) {
         </Button>
       </Card.Body>
     </Card>
-    // </Container>
   );
 }

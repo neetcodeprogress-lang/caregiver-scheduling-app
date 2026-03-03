@@ -12,7 +12,7 @@ import {
 } from "react-bootstrap";
 import { keycloak } from "../App";
 
-export default function ShiftManager({ localUser }) {
+export default function Shift({ localUser }) {
   // Use a fallback to localUser.title if .role isn't set
   const isManager =
     localUser.role === "MANAGER" || localUser.title === "MANAGER";
@@ -36,6 +36,7 @@ export default function ShiftManager({ localUser }) {
       }
       setLoading(false);
     };
+
     init();
   }, [isManager]);
 
@@ -52,7 +53,9 @@ export default function ShiftManager({ localUser }) {
         const allUsers = await res.json();
 
         // Filter to include users where title is "CAREGIVER"
-        const onlyCaregivers = allUsers.filter(user => user.title === "CAREGIVER");
+        const onlyCaregivers = allUsers.filter(
+          (user) => user.title === "CAREGIVER",
+        );
         setCaregivers(onlyCaregivers);
       }
     } catch (e) {
@@ -208,7 +211,6 @@ export default function ShiftManager({ localUser }) {
                       {c.email}
                     </option>
                   ))}
-                  
                 </Form.Select>
               </Card.Body>
             </Card>
@@ -331,7 +333,8 @@ export default function ShiftManager({ localUser }) {
                       <tr key={s.id}>
                         {/* <td>{s.userId}</td> */}
                         <td>
-                            {caregivers.find(c => c.id === s.userId)?.email || `ID: ${s.userId}`}
+                          {caregivers.find((c) => c.id === s.userId)?.email ||
+                            `ID: ${s.userId}`}
                         </td>
                         <td>{s.date}</td>
                         <td>
@@ -363,7 +366,7 @@ export default function ShiftManager({ localUser }) {
       ) : (
         /* CAREGIVER VIEW */
         <Card className="shadow-sm">
-          <Card.Header className="bg-primary text-white">
+          <Card.Header className="bg-dark text-white">
             Upcoming Assignments
           </Card.Header>
           <Table responsive striped hover className="mb-0">

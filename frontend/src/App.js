@@ -7,7 +7,7 @@ import Keycloak from "keycloak-js";
 import Home from "./pages/Home";
 import AllLogs from "./pages/AllLogs";
 import Availability from "./pages/Availability";
-import ShiftManager from "./pages/Shift";
+import Shift from "./pages/Shift";
 
 import Layout from "./layout/Layout";
 
@@ -46,7 +46,7 @@ function App() {
     //fetch if authenticated and haven't loaded user yet
     if (authenticated && !localUser) {
       // We call 'profile' without an ID because the
-      // Gateway/Backend identifies us via the Token headers.
+      // gateway/backend identifies it via the Token headers.
       fetch("http://localhost:8181/api/user/profile", {
         headers: {
           Authorization: `Bearer ${keycloak.token}`,
@@ -79,7 +79,7 @@ function App() {
         )}
         {/* if manager, accesses shift */}
         {/* {localUser.title === "MANAGER" && ( */}
-          <Route path="/shifts" element={<ShiftManager localUser={localUser} />} />
+          <Route path="/shifts" element={<Shift localUser={localUser} />} />
         {/* // )} */}
       </Routes>
     </Layout>
