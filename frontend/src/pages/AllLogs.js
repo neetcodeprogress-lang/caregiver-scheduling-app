@@ -1,8 +1,8 @@
 import { useState, useEffect, useCallback } from "react";
 import { Button } from "react-bootstrap";
-import LogList from "../logs/LogList";
+import LogList from "../components/logs/LogList";
 import { keycloak } from "../App";
-import CareLogModal from "../logs/CareLogModal";
+import CareLogModal from "../components/logs/CareLogModal";
 
 export default function AllLogs() {
   const [isLoading, setIsLoading] = useState(true);

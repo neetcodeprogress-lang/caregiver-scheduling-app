@@ -9,7 +9,7 @@ import AllLogs from "./pages/AllLogs";
 import Availability from "./pages/Availability";
 import Shift from "./pages/Shift";
 
-import Layout from "./layout/Layout";
+import Layout from "./components/layout/Layout";
 
 //found in .env file
 export const keycloak = new Keycloak({
@@ -77,10 +77,7 @@ function App() {
             element={<Availability localUser={localUser} />}
           />
         )}
-        {/* if manager, accesses shift */}
-        {/* {localUser.title === "MANAGER" && ( */}
           <Route path="/shifts" element={<Shift localUser={localUser} />} />
-        {/* // )} */}
       </Routes>
     </Layout>
   );

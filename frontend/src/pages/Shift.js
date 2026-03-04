@@ -13,9 +13,7 @@ import {
 import { keycloak } from "../App";
 
 export default function Shift({ localUser }) {
-  // Use a fallback to localUser.title if .role isn't set
-  const isManager =
-    localUser.role === "MANAGER" || localUser.title === "MANAGER";
+  const isManager = localUser.title === "MANAGER";
 
   const [caregivers, setCaregivers] = useState([]);
   const [selectedCaregiver, setSelectedCaregiver] = useState(null);
@@ -172,14 +170,14 @@ export default function Shift({ localUser }) {
 
   if (loading)
     return (
-      <Container className="mt-4">
         <p>Loading Schedule...</p>
-      </Container>
     );
 
   return (
     <Container className="mt-4">
-      <h3 className="mb-4">
+      
+      {/* If is manager, show Shift Administration header, otherwise My Work Schedule */}
+      <h3>
         {isManager ? "Shift Administration" : "My Work Schedule"}
       </h3>
 
@@ -398,7 +396,7 @@ export default function Shift({ localUser }) {
                 ))
               ) : (
                 <tr>
-                  <td colSpan="3" className="text-center py-4 text-muted">
+                  <td colSpan="3" className="text-center">
                     You have no shifts assigned yet.
                   </td>
                 </tr>
