@@ -47,10 +47,19 @@ services:
       # Security (Recommended for dev)
       KC_HOSTNAME_STRICT: "false"
       KC_HTTP_ENABLED: "true"
+      KC_HEALTH_ENABLED: "true"
 
       # Admin Credentials (New syntax)
       KC_BOOTSTRAP_ADMIN_USERNAME: admin
       KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+
+    healthcheck:
+      # Keycloak images often lack 'curl', so we use a bash TCP check
+      test: [ "CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000; echo -e 'GET /health/live HTTP/1.1\r\nhost: localhost\r\nConnection: close\r\n\r\n' >&3; grep 'HTTP/1.1 200 OK' <&3" ]
+      interval: 3s      # Fast checks for rapid startup
+      timeout: 2s
+      retries: 10       # Try 10 times
+      start_period: 140s # Give it a head start?
     volumes:
       - ./realms/:/opt/keycloak/data/import/
     depends_on:
@@ -144,6 +153,8 @@ services:
 #    build: ./api-gateway
 #    image: neetcodeprogress/api-gateway:latest
     image: localhost:5000/neetcodeprogress/api-gateway:latest
+    env_file:
+      - .env # maps parent .env variables into this container(i only needed keycloak_secret)
     container_name: api-gateway
     ports:
       - "8181:8080"
@@ -153,9 +164,12 @@ services:
       SPRING_PROFILES_ACTIVE: docker
       LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_SECURITY: TRACE
     depends_on:
-      - zipkin
-      - discovery-server
-      - keycloak
+      zipkin:
+        condition: service_started
+      discovery-server:
+        condition: service_started
+      keycloak:
+        condition: service_healthy
     pull_policy: always
 
     ## Individual services--------------------
@@ -192,7 +206,7 @@ services:
     depends_on:
       - mongo-carelog
       - discovery-server
-      - api-gateway
+#      - api-gateway
       - zipkin
     pull_policy: always
 
@@ -210,8 +224,8 @@ services:
 #      - mysql-user
       discovery-server:
         condition: service_started
-      api-gateway:
-        condition: service_started
+#      api-gateway:
+#        condition: service_started
       zipkin:
         condition: service_started
     pull_policy: always
@@ -223,9 +237,12 @@ services:
     image: localhost:5000/neetcodeprogress/notification-service:latest
     environment:
       SPRING_PROFILES_ACTIVE: docker
+      TWILIO_ACCOUNT_SID: ${TWILIO_ACCOUNT_SID}
+      TWILIO_AUTH_TOKEN: ${TWILIO_AUTH_TOKEN}
+      TWILIO_PHONE_NUMBER: ${TWILIO_PHONE_NUMBER} # This is the Number we are sending from
     restart: on-failure
     depends_on:
-      - api-gateway
+#      - api-gateway
       - discovery-server
       - zipkin
       - broker

@@ -9,4 +9,5 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class ShiftCreatedEvent {
     private Integer shiftId;
+    private String phoneNumber;
 }

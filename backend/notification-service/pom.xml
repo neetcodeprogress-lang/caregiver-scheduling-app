@@ -53,10 +53,6 @@
             <artifactId>lombok</artifactId>
             <optional>true</optional>
         </dependency>
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-actuator</artifactId>
-        </dependency>
 
         <!--        Got the following dependencies from https://docs.spring.io/spring-boot/reference/actuator/tracing.html-->
         <!--        Spring Boot's support for micrometer Tracing over OpenTelemetry-->
@@ -85,6 +81,14 @@
             <groupId>io.micrometer</groupId>
             <artifactId>micrometer-registry-prometheus</artifactId>
             <scope>runtime</scope>
+        </dependency>
+
+        <!--        Twilio          -->
+        <!-- Source: https://mvnrepository.com/artifact/com.twilio.sdk/twilio -->
+        <dependency>
+            <groupId>com.twilio.sdk</groupId>
+            <artifactId>twilio</artifactId>
+            <version>11.3.4</version>
         </dependency>
     </dependencies>
 

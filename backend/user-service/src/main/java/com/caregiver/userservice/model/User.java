@@ -14,11 +14,17 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
+    @Column(unique = true, nullable = false)
+    private String keycloakId;
+
     @Column(unique = true)
-    private String username;
+    private String email;
 
     @Enumerated(EnumType.STRING)
     private Title title;
+
+    //if user provides this, they receive sms notifications via Twilio
+    private String phoneNumber;
 
 
 }

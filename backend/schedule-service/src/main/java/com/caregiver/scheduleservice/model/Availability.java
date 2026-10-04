@@ -1,5 +1,6 @@
 package com.caregiver.scheduleservice.model;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -18,6 +19,10 @@ public class Availability {
     @GeneratedValue(strategy = GenerationType.AUTO)
     private Integer id;
     private Integer userId;
+
+    @Column(nullable = false)
+    private String keycloakId;
+
     @Enumerated(EnumType.STRING)
     private DayOfWeek day;
     private LocalTime start;

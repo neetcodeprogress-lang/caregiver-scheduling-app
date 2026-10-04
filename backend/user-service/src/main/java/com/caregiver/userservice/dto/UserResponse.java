@@ -13,9 +13,11 @@ import lombok.NoArgsConstructor;
 public class UserResponse {
 
     private Integer id;
+    private String keycloakId;
 
-    private String username;
+    private String email;
 
     private Title title;
 
+    private String phoneNumber;
 }

@@ -1,5 +1,7 @@
 package com.caregiver.notificationservice;
 
+import com.caregiver.notificationservice.service.SmsService;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -8,8 +10,11 @@ import org.springframework.kafka.annotation.KafkaListener;
 
 @SpringBootApplication
 @Slf4j
+@RequiredArgsConstructor
 @KafkaListener(topics="notificationTopic", groupId="notificationId")
 public class NotificationServiceApplication {
+
+    private final SmsService smsService;
 
     public static void main(String[] args) {
         SpringApplication.run(NotificationServiceApplication.class, args);
@@ -19,11 +24,22 @@ public class NotificationServiceApplication {
     @KafkaHandler
     public void handleShift(ShiftCreatedEvent shiftCreatedEvent) {
         log.info("Shift has been created - {}", shiftCreatedEvent.getShiftId());
+
+//        //TWILIO SEND SMS
+        String userPhone = shiftCreatedEvent.getPhoneNumber();
+        if(userPhone != null && !userPhone.isBlank()) {
+            //user phone is provided, send sms notification
+            String message = "Shift " + shiftCreatedEvent.getShiftId() + " has been created";
+            smsService.sendSms(userPhone, message);
+        } else {
+            log.info("SMS not sent - no phone number provided");
+        }
+
     }
 //    @KafkaListener(topics="notificationTopic")
     @KafkaHandler
     public void handleAvailability(AvailabilityCreatedEvent availabilityCreatedEvent) {
-        log.info("Availability has been created - {}", availabilityCreatedEvent.getAvailabilityId());
+        log.info("Availability has been created - {}", availabilityCreatedEvent.getKeycloakId());
     }
 
     @KafkaHandler

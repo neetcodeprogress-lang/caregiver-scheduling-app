@@ -1,9 +1,6 @@
 package com.caregiver.scheduleservice.model;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.LocalDate;
@@ -21,7 +18,10 @@ public class Shift {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     private Integer id;
+    @Column(nullable = false)
     private Integer userId;
+
+    private String keycloakId;
     private LocalDate date;
     private LocalTime start;
     private LocalTime end;

@@ -2,6 +2,7 @@ package com.caregiver.userservice.service;
 
 import com.caregiver.userservice.dto.UserRequest;
 import com.caregiver.userservice.dto.UserResponse;
+import com.caregiver.userservice.model.Title;
 import com.caregiver.userservice.model.User;
 import com.caregiver.userservice.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -22,12 +23,42 @@ public class UserService {
 
     public void createUser(UserRequest userRequest) {
         User user = User.builder()
-                .username(userRequest.getUsername())
+                .email(userRequest.getEmail())
                 .title(userRequest.getTitle())
+                .phoneNumber(userRequest.getPhoneNumber())
                 .build();
 
         userRepo.save(user);
         log.info("User {} was saved", user.getId());
+        //TODO Remove below log
+        log.info("phone number userRequest in userService: {}", userRequest.getPhoneNumber());
+    }
+
+    //sync user from keycloak(create user from keycloak registration)
+    @Transactional
+    public UserResponse syncAndGetUser(String keycloakId, String email, String titleStr, String phone) {
+        User user = userRepo.findByKeycloakId(keycloakId)
+                .orElseGet(() -> {
+                    log.info("Create new user with Keycloak id: {}", keycloakId);
+
+                    //map it to enum
+                    Title title;
+                    if(titleStr != null) {
+                        title = Title.valueOf(titleStr.toUpperCase());
+                    } else {
+                        title = null;
+                    }
+
+                    User newUser = User.builder()
+                            .keycloakId(keycloakId)
+                            .email(email)
+                            .title(title)
+                            .phoneNumber(phone)
+                            .build();
+                    return userRepo.save(newUser);
+                });
+
+        return mapToUserResponse(user);
     }
 
     public List<UserResponse> getAllUsers() {
@@ -43,13 +74,20 @@ public class UserService {
         return mapToUserResponse(user);
     }
 
+    //for testing
+    public void deleteAllUsers() {
+        userRepo.deleteAll();
+    }
+
 
     //map to dto
     private UserResponse mapToUserResponse(User user) {
         return UserResponse.builder()
                 .id(user.getId())
-                .username(user.getUsername())
+                .keycloakId(user.getKeycloakId())
+                .email(user.getEmail())
                 .title(user.getTitle())
+                .phoneNumber(user.getPhoneNumber())
                 .build();
     }
 }

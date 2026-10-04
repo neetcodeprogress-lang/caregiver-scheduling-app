@@ -7,5 +7,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class AvailabilityCreatedEvent {
-    private Integer availabilityId;
+    //removed because planning on doing batch; which would have many ids(a batch 👍 )
+//    private Integer availabilityId;
+    private String keycloakId;
 }
