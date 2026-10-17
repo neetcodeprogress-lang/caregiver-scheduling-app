@@ -88,17 +88,13 @@
 					<from>
 <!--						<image>eclipse-temurin:17-jre</image>-->
 
-<!--						Try to use local build?-->
-						<image>docker://eclipse-temurin:17-jre</image>
+						<image>eclipse-temurin:17-jre</image>
 
 					</from>
 					<to>
 <!--						<image>registry.hub.docker.com/neetcodeprogress/${project.artifactId}</image>-->
-<!--						<image>neetcodeprogress/${project.artifactId}</image>-->
-						<image>localhost:5000/neetcodeprogress/${project.artifactId}</image>
+						<image>neetcodeprogress/${project.artifactId}</image>
 					</to>
-<!--					For local registry at port 5000-->
-					<allowInsecureRegistries>true</allowInsecureRegistries>
 					<container>
 <!--						<mainClass>com.caregiver.CareLogServiceApplication</mainClass>-->
 <!--					</container>-->
