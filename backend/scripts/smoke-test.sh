@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+# End-to-end smoke test through the API gateway.
+# Usage: scripts/smoke-test.sh            (local stack)
+#        GATEWAY=http://homelab:8181 KEYCLOAK=http://homelab:8080 scripts/smoke-test.sh
+# Needs the test users from realms/caregiver-parent-realm.json (manager1 / caregiver1).
+set -uo pipefail
+
+GATEWAY=${GATEWAY:-http://localhost:8181}
+KEYCLOAK=${KEYCLOAK:-http://localhost:8080}
+REALM=${REALM:-caregiver-parent}
+CLIENT=${CLIENT:-caregiver-ui-client}
+PASSWORD=${PASSWORD:-password}
+
+pass=0; fail=0
+BODY=$(mktemp); trap 'rm -f "$BODY"' EXIT
+
+token() {
+  curl -s -d client_id="$CLIENT" -d username="$1" -d password="$PASSWORD" -d grant_type=password -d scope=openid \
+    "$KEYCLOAK/realms/$REALM/protocol/openid-connect/token" | python3 -c 'import sys,json;print(json.load(sys.stdin)["access_token"])'
+}
+
+# check <name> <expected status regex> <curl args...>
+check() {
+  local name=$1 want=$2; shift 2
+  local got; got=$(curl -s -o "$BODY" -w '%{http_code}' "$@")
+  if [[ $got =~ ^($want)$ ]]; then pass=$((pass+1)); printf '  PASS  %-48s %s\n' "$name" "$got"
+  else fail=$((fail+1)); printf '  FAIL  %-48s got %s, want %s  %s\n' "$name" "$got" "$want" "$(head -c 200 "$BODY")"; fi
+}
+json() { python3 -c "import sys,json;d=json.load(open('$BODY'));print($1)"; }
+
+MT=$(token manager1)   || { echo "Cannot get token for manager1"; exit 1; }
+CT=$(token caregiver1) || { echo "Cannot get token for caregiver1"; exit 1; }
+M=(-H "Authorization: Bearer $MT"); C=(-H "Authorization: Bearer $CT"); J=(-H "Content-Type: application/json")
+MONDAY=$(date -d 'next monday' +%F)
+
+echo "Auth"
+check "no token is rejected"                    401 "$GATEWAY/api/user"
+check "bad token is rejected"                   401 -H "Authorization: Bearer nope" "$GATEWAY/api/user"
+
+echo "User service"
+check "manager profile (JIT sync)"              200 "${M[@]}" "$GATEWAY/api/user/profile"
+MID=$(json 'd["id"]'); MTITLE=$(json 'd["title"]')
+check "caregiver profile (JIT sync)"            200 "${C[@]}" "$GATEWAY/api/user/profile"
+CID=$(json 'd["id"]'); CKID=$(json 'd["keycloakId"]'); CTITLE=$(json 'd["title"]')
+[[ $MTITLE == MANAGER && $CTITLE == CAREGIVER ]] && { pass=$((pass+1)); echo "  PASS  titles come from the token                     $MTITLE / $CTITLE"; } \
+  || { fail=$((fail+1)); echo "  FAIL  titles come from the token                     got $MTITLE / $CTITLE"; }
+check "list users"                              200 "${M[@]}" "$GATEWAY/api/user"
+check "get caregiver by id"                     200 "${M[@]}" "$GATEWAY/api/user/$CID"
+check "unknown user id"                         404 "${M[@]}" "$GATEWAY/api/user/999999"
+
+# 422 on forbidden actions is a known bug (UserForbiddenException should map to 403, see TODO Phase 6)
+echo "Availability"
+check "caregiver saves Monday 09-17"            '2..' "${C[@]}" "${J[@]}" -H "X-User-Id: $CKID" -X POST "$GATEWAY/api/schedule/availability/batch" \
+  -d "[{\"userId\":$CID,\"keycloakId\":\"$CKID\",\"day\":\"MONDAY\",\"start\":\"09:00\",\"end\":\"17:00\"}]"
+check "caregiver reads own availability"        200 "${C[@]}" -H "X-User-Id: $CKID" "$GATEWAY/api/schedule/availability/me"
+check "manager reads caregiver availability"    200 "${M[@]}" -H "X-User-Title: MANAGER" "$GATEWAY/api/schedule/availability/$CID"
+check "caregiver can't read others' availability" '403|422' "${C[@]}" -H "X-User-Title: CAREGIVER" "$GATEWAY/api/schedule/availability/$MID"
+
+echo "Shifts"
+shift_body() { echo "{\"userId\":$CID,\"date\":\"$MONDAY\",\"start\":\"$1\",\"end\":\"$2\"}"; }
+check "manager creates shift in availability"   '2..' "${M[@]}" "${J[@]}" -H "X-User-Title: MANAGER" -X POST "$GATEWAY/api/schedule/shift" -d "$(shift_body 10:00 12:00)"
+check "shift outside availability is rejected"  400 "${M[@]}" "${J[@]}" -H "X-User-Title: MANAGER" -X POST "$GATEWAY/api/schedule/shift" -d "$(shift_body 18:00 20:00)"
+check "overlapping shift is rejected"           409 "${M[@]}" "${J[@]}" -H "X-User-Title: MANAGER" -X POST "$GATEWAY/api/schedule/shift" -d "$(shift_body 11:00 13:00)"
+check "caregiver can't create shifts"           '403|422' "${C[@]}" "${J[@]}" -H "X-User-Title: CAREGIVER" -X POST "$GATEWAY/api/schedule/shift" -d "$(shift_body 14:00 15:00)"
+check "caregiver sees own shifts"               200 "${C[@]}" -H "X-User-Id: $CKID" "$GATEWAY/api/schedule/shift/me"
+SID=$(json '[s["id"] for s in d if s["date"]=="'"$MONDAY"'"][-1] if d else ""')
+check "manager lists all shifts"                200 "${M[@]}" "$GATEWAY/api/schedule/shift"
+check "manager deletes the shift"               '2..' "${M[@]}" -X DELETE "$GATEWAY/api/schedule/shift/${SID:-0}"
+
+echo "Care logs"
+check "create care log"                         '2..' "${C[@]}" "${J[@]}" -X POST "$GATEWAY/api/carelog" -d '{"category":"HYDRATION","description":"smoke test: 1 glass of water"}'
+check "list care logs"                          200 "${C[@]}" "$GATEWAY/api/carelog"
+
+echo
+echo "$pass passed, $fail failed"
+[[ $fail -eq 0 ]]
