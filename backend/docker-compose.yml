@@ -53,6 +53,9 @@ services:
       KC_BOOTSTRAP_ADMIN_USERNAME: admin
       KC_BOOTSTRAP_ADMIN_PASSWORD: admin
 
+      # Fills the ${KEYCLOAK_SECRET} placeholder in realms/caregiver-parent-realm.json on import
+      KEYCLOAK_SECRET: ${KEYCLOAK_SECRET}
+
     healthcheck:
       # Keycloak images often lack 'curl', so we use a bash TCP check
       test: [ "CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000; echo -e 'GET /health/live HTTP/1.1\r\nhost: localhost\r\nConnection: close\r\n\r\n' >&3; grep 'HTTP/1.1 200 OK' <&3" ]
@@ -137,8 +140,7 @@ services:
   ## Eureka Server
   discovery-server:
 #    build: ./discovery-server
-#    image: neetcodeprogress/discovery-server:latest
-    image: localhost:5000/neetcodeprogress/discovery-server:latest
+    image: neetcodeprogress/discovery-server:latest
     container_name: discovery-server
     ports:
       - "8761:8761"
@@ -146,13 +148,12 @@ services:
       SPRING_PROFILES_ACTIVE: docker
     depends_on:
       - zipkin
-    pull_policy: always
+    pull_policy: never
 
   ## Gateway
   api-gateway:
 #    build: ./api-gateway
-#    image: neetcodeprogress/api-gateway:latest
-    image: localhost:5000/neetcodeprogress/api-gateway:latest
+    image: neetcodeprogress/api-gateway:latest
     env_file:
       - .env # maps parent .env variables into this container(i only needed keycloak_secret)
     container_name: api-gateway
@@ -170,7 +171,7 @@ services:
         condition: service_started
       keycloak:
         condition: service_healthy
-    pull_policy: always
+    pull_policy: never
 
     ## Individual services--------------------
 
@@ -178,8 +179,7 @@ services:
   schedule-service:
     container_name: schedule-service
 #    build: ./schedule-service
-#    image: neetcodeprogress/schedule-service:latest
-    image: localhost:5000/neetcodeprogress/schedule-service:latest
+    image: neetcodeprogress/schedule-service:latest
     environment:
       SPRING_PROFILES_ACTIVE: docker
     depends_on:
@@ -191,14 +191,13 @@ services:
         condition: service_started
       zipkin:
         condition: service_started
-    pull_policy: always
+    pull_policy: never
 
   ## Carelog
   carelog-service:
     container_name: carelog-service
 #    build: ./carelog-service
-#    image: neetcodeprogress/carelog-service:latest
-    image: localhost:5000/neetcodeprogress/carelog-service:latest
+    image: neetcodeprogress/carelog-service:latest
 
     environment:
       SPRING_PROFILES_ACTIVE: docker
@@ -208,15 +207,14 @@ services:
       - discovery-server
 #      - api-gateway
       - zipkin
-    pull_policy: always
+    pull_policy: never
 
 
   ## User
   user-service:
     container_name: user-service
 #    build: ./user-service
-#    image: neetcodeprogress/user-service:latest
-    image: localhost:5000/neetcodeprogress/user-service:latest
+    image: neetcodeprogress/user-service:latest
     environment:
       SPRING_PROFILES_ACTIVE: docker
     restart: on-failure
@@ -228,13 +226,12 @@ services:
 #        condition: service_started
       zipkin:
         condition: service_started
-    pull_policy: always
+    pull_policy: never
 
   ## Notification
   notification-service:
     container_name: notification-service
-#    image: neetcodeprogress/notification-service:latest
-    image: localhost:5000/neetcodeprogress/notification-service:latest
+    image: neetcodeprogress/notification-service:latest
     environment:
       SPRING_PROFILES_ACTIVE: docker
       TWILIO_ACCOUNT_SID: ${TWILIO_ACCOUNT_SID}
@@ -246,7 +243,7 @@ services:
       - discovery-server
       - zipkin
       - broker
-    pull_policy: always
+    pull_policy: never
 
   ## Prometheus
   prometheus:

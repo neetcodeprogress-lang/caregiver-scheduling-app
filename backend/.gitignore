@@ -1,5 +1,5 @@
 /.idea
-/careLog-service/target
+/carelog-service/target
 /user-service/target
 /user-service/target
 user-service/target/classes/application.properties
@@ -20,3 +20,4 @@ user-service/target/classes/application.properties
 /discovery-server/target
 /discovery-server/target
 .env
+/TODO.md
