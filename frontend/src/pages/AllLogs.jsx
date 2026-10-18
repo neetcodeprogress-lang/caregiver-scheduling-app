@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { Button } from "react-bootstrap";
 import LogList from "../components/logs/LogList";
-import { keycloak } from "../App";
+import { keycloak } from "../keycloak";
 import { API_URL } from "../config";
 import CareLogModal from "../components/logs/CareLogModal";
 

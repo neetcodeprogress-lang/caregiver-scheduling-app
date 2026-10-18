@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Row, Col, Form, Button, Card, Alert } from "react-bootstrap";
-import { keycloak } from "../App";
+import { keycloak } from "../keycloak";
 import { API_URL } from "../config";
 
 const DAYS = [

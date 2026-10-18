@@ -6,7 +6,7 @@ import { Navbar, Button } from "react-bootstrap";
 import { useContext } from "react";
 
 import { Link } from "react-router-dom";
-import { keycloak } from "../../App";
+import { keycloak } from "../../keycloak";
 
 function MainNavigation(props) {
   const handleLogout = () => {

@@ -10,7 +10,7 @@ import {
   Alert,
   Badge,
 } from "react-bootstrap";
-import { keycloak } from "../App";
+import { keycloak } from "../keycloak";
 import { API_URL } from "../config";
 
 export default function Shift({ localUser }) {

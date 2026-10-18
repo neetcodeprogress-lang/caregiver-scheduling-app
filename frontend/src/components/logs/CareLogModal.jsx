@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Button, Form, Modal } from 'react-bootstrap';
-import { keycloak } from "../../App";
+import { keycloak } from "../../keycloak";
 import { API_URL } from "../../config";
 
 const CareLogModal = ({ show, handleClose, onSuccess }) => {
