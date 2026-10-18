@@ -11,7 +11,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-//import org.springframework.web.reactive.function.client.WebClient;
 
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -20,18 +19,9 @@ import java.util.concurrent.CompletableFuture;
 @RequestMapping("/api/schedule/availability")
 @RequiredArgsConstructor
 @Slf4j
-//@CrossOrigin(origins = "http://localhost:3001")
 public class AvailabilityController {
 
     private final AvailabilityService availabilityService;
-
-//    @PostMapping
-//    @ResponseStatus(HttpStatus.CREATED)
-//    @CircuitBreaker(name = "user", fallbackMethod = "fallbackMethod")
-//    @TimeLimiter(name = "user")
-//    public CompletableFuture<String> setAvailability(@RequestBody AvailabilityRequest availabilityRequest) {
-//        return CompletableFuture.supplyAsync(() -> availabilityService.createAvailability(availabilityRequest));
-//    }
 
     @PostMapping("/batch")
     @ResponseStatus(HttpStatus.OK)

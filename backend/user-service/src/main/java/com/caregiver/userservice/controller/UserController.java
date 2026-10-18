@@ -12,8 +12,6 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/user")
 @RequiredArgsConstructor
-
-//@CrossOrigin(origins = "http://localhost:3001")
 public class UserController {
 
     private final UserService userService;
@@ -51,13 +49,6 @@ public class UserController {
         return userService.syncAndGetUser(kId, email, title, phone);
     }
 
-//    private UserResponse mapToUserResponse(User u) {
-//        return UserResponse.builder()
-//                .id(u.getId())
-//                .username(u.getUsername())
-//                .title(u.getTitle())
-//                .build();
-//    }
 
 
 }

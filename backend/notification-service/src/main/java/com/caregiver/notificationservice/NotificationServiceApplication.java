@@ -20,7 +20,6 @@ public class NotificationServiceApplication {
         SpringApplication.run(NotificationServiceApplication.class, args);
     }
 
-//    @KafkaListener(topics="notificationTopic")
     @KafkaHandler
     public void handleShift(ShiftCreatedEvent shiftCreatedEvent) {
         log.info("Shift has been created - {}", shiftCreatedEvent.getShiftId());
@@ -36,7 +35,6 @@ public class NotificationServiceApplication {
         }
 
     }
-//    @KafkaListener(topics="notificationTopic")
     @KafkaHandler
     public void handleAvailability(AvailabilityCreatedEvent availabilityCreatedEvent) {
         log.info("Availability has been created - {}", availabilityCreatedEvent.getKeycloakId());

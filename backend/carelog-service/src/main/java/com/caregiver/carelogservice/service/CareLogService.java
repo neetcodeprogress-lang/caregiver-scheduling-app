@@ -19,7 +19,7 @@ import java.util.List;
 public class CareLogService {
 
     private final CareLogRepository careLogRepository;
-    private final KafkaTemplate kafkaTemplate;
+    private final KafkaTemplate<String, CareLogCreatedEvent> kafkaTemplate;
 
     public void createCareLog(CareLogRequest careLogRequest) {
         CareLog careLog = CareLog.builder()

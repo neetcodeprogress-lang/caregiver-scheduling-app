@@ -2,7 +2,6 @@ package com.caregiver.scheduleservice.service;
 
 import com.caregiver.scheduleservice.dto.AvailabilityRequest;
 import com.caregiver.scheduleservice.dto.AvailabilityResponse;
-import com.caregiver.scheduleservice.dto.UserResponse;
 import com.caregiver.scheduleservice.event.AvailabilityCreatedEvent;
 import com.caregiver.scheduleservice.exceptions.AvailabilityNotFoundException;
 import com.caregiver.scheduleservice.model.Availability;
@@ -30,36 +29,7 @@ public class AvailabilityService {
     private final AvailabilityRepository availabilityRepository;
     private final Tracer tracer;
     private final WebClient.Builder webclientBuilder;
-    private final KafkaTemplate kafkaTemplate;
-
-    //either reformat to adjust for keycloakid(X-User-Id) or just use the below and remove
-//    /**
-//     * Caregiver can set their own availability.
-//     * @param availabilityRequest the availability request
-//     */
-//    public String createAvailability(AvailabilityRequest availabilityRequest) {
-//
-//        // Check if user exists; exception handled by global exception advice
-//            webclientBuilder.build().get()
-//                    .uri("http://user-service/api/user/{id}", availabilityRequest.getUserId())
-//                    .retrieve()
-//                    .bodyToMono(UserResponse.class)
-//                    .block(); // webclient makes a synchronous request with this
-//
-//
-//        Availability availability = Availability.builder()
-//                .userId(availabilityRequest.getUserId())
-//                .day(availabilityRequest.getDay())
-//                .start(availabilityRequest.getStart())
-//                .end(availabilityRequest.getEnd())
-//                .build();
-//
-//        availabilityRepository.save(availability);
-//        kafkaTemplate.send("notificationTopic", new AvailabilityCreatedEvent(availability.getId()));
-//        log.info("Availability {} was saved", availability.getId());
-//        return "Availability successfully saved";
-//    }
-
+    private final KafkaTemplate<String, Object> kafkaTemplate;
 
     //manager and caregiver can get the availability
 
