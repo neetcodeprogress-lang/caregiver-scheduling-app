@@ -40,8 +40,7 @@ TWILIO_AUTH_TOKEN=dummy
 TWILIO_PHONE_NUMBER=
 ```
 
-`KEYCLOAK_SECRET` becomes the gateway client's secret when Keycloak imports the realm, and the
-gateway uses the same value. Generate one with `openssl rand -hex 32`.
+`KEYCLOAK_SECRET` becomes the `spring-cloud-client` secret when Keycloak imports the realm. Generate one with `openssl rand -hex 32`.
 The Twilio values can stay dummy; SMS sending just fails in the notification-service log.
 
 ### 2. Build the service images
@@ -116,7 +115,9 @@ The realm import creates two users (dev only; never expose these to the internet
 (first start, or after deleting it). It defines:
 
 - `caregiver-ui-client`: public client for the frontend (PKCE), allowed from `http://localhost:3001`
-- `spring-cloud-client`: confidential client for the gateway; secret comes from `KEYCLOAK_SECRET`
+  and the homelab origin `https://homelab.oarfish-universe.ts.net:8443`
+- `spring-cloud-client`: confidential client (currently unused; the gateway only validates tokens);
+  secret comes from `KEYCLOAK_SECRET`
 - `user-type` (`MANAGER`/`CAREGIVER`) and `phone-number` user attributes, added to tokens by the
   `caregiver-claims` client scope. The gateway turns them into `X-User-*` headers.
 
@@ -143,6 +144,55 @@ docker logs -f <service>                 # follow one service's logs
 
 Data lives in git-ignored folders next to the compose file: `mysql-*`, `mongo-data`,
 `keycloak_mysql_data`, `grafana`. Delete them for a clean slate.
+
+## Homelab deployment
+
+The code stays on the dev machine; the homelab server (`ssh homelab`) only runs images. Everything is
+reachable from the tailnet only, over HTTPS via Tailscale Serve:
+
+| What | URL | Server port |
+|---|---|---|
+| Frontend | https://homelab.oarfish-universe.ts.net:8443 | 127.0.0.1:3001 (nginx) |
+| API gateway | https://homelab.oarfish-universe.ts.net:8444 | 127.0.0.1:8181 |
+| Keycloak | https://homelab.oarfish-universe.ts.net:8445 | 127.0.0.1:8080 |
+| Image registry | https://homelab.oarfish-universe.ts.net:5443 | 127.0.0.1:5000 |
+
+All other ports (databases, Kafka, Grafana, Eureka, ...) are bound to `127.0.0.1` on the server; reach
+them with an SSH tunnel, e.g. `ssh -L 3000:localhost:3000 homelab` for Grafana.
+
+**Deploy** (from `caregiver-parent/`, with `caregiver-ui` checked out next to it):
+
+```
+ssh-add                 # once per login session
+scripts/deploy.sh
+```
+
+It builds the six service images with Jib and the frontend image (`caregiver-ui/Dockerfile`), pushes
+them to the registry tagged `latest` and a timestamp, copies the compose files, `prometheus/`,
+`realms/` and `.env` to `~/caregiver` on the server, and runs `docker compose up -d` there with
+`docker-compose.homelab.yml` on top. The server's `.env` pins `IMAGE_TAG` to that timestamp; to roll
+back, edit it there and re-run `docker compose -f docker-compose.yml -f docker-compose.homelab.yml up -d`.
+`SKIP_BUILD=1 scripts/deploy.sh` only syncs config and restarts.
+
+**Verify:**
+
+```
+GATEWAY=https://homelab.oarfish-universe.ts.net:8444 KEYCLOAK=https://homelab.oarfish-universe.ts.net:8445 scripts/smoke-test.sh
+```
+
+**One-time server setup** (already done):
+
+```
+docker run -d --name registry --restart=always -p 127.0.0.1:5000:5000 -v <volume>:/var/lib/registry registry:2
+tailscale serve --bg --https=5443 http://127.0.0.1:5000
+tailscale serve --bg --https=8443 http://127.0.0.1:3001
+tailscale serve --bg --https=8444 http://127.0.0.1:8181
+tailscale serve --bg --https=8445 http://127.0.0.1:8080
+```
+
+Keycloak's public URL is set with `KC_HOSTNAME` in `docker-compose.homelab.yml` (the gateway still
+fetches keys from `http://keycloak:8080`). The frontend's Keycloak and API URLs are baked in at image
+build time (`REACT_APP_*` build args in `deploy.sh`).
 
 ## Troubleshooting
 

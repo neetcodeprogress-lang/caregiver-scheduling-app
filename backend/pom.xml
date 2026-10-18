@@ -43,6 +43,9 @@
 
 		<!-- This tells Maven to ignore the empty variable and let Jib search -->
 		<start-class></start-class>
+
+		<!-- Image repo prefix; deploy.sh overrides it with the homelab registry -->
+		<image.prefix>neetcodeprogress</image.prefix>
 	</properties>
 
 	<dependencyManagement>
@@ -93,7 +96,7 @@
 					</from>
 					<to>
 <!--						<image>registry.hub.docker.com/neetcodeprogress/${project.artifactId}</image>-->
-						<image>neetcodeprogress/${project.artifactId}</image>
+						<image>${image.prefix}/${project.artifactId}</image>
 					</to>
 					<container>
 <!--						<mainClass>com.caregiver.CareLogServiceApplication</mainClass>-->
