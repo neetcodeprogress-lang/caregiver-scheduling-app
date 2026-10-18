@@ -97,7 +97,9 @@ services:
   ## Mongo Docker Compose Config
   mongo-carelog:
     container_name: mongo-carelog
-    image: mongo:8.0
+    # Not 8.x: mongod 8.0+ refuses to start on Linux 6.19+ kernels below 7.0.14 (TCMalloc rseq bug,
+    # https://jira.mongodb.org/browse/SERVER-121912), which includes the homelab's Ubuntu 7.0.0 kernel
+    image: mongo:7.0
     restart: always
     ports:
       - "27017:27017"
