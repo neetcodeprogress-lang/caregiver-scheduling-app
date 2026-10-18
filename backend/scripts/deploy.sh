@@ -32,7 +32,8 @@ fi
 
 echo "==> Config -> $SSH_HOST:~/$REMOTE_DIR"
 ssh "$SSH_HOST" "mkdir -p $REMOTE_DIR"
-rsync -a --relative docker-compose.yml docker-compose.homelab.yml prometheus/prometheus.yml realms/ "$SSH_HOST:$REMOTE_DIR/"
+tar -cf - docker-compose.yml docker-compose.homelab.yml prometheus/prometheus.yml realms/ \
+  | ssh "$SSH_HOST" "tar -xf - -C $REMOTE_DIR"
 { cat .env; echo; echo "PUBLIC_HOST=$PUBLIC_HOST"; echo "IMAGE_TAG=$TAG"; } \
   | ssh "$SSH_HOST" "umask 077 && cat > $REMOTE_DIR/.env"
 
