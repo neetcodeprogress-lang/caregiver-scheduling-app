@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Button, Form, Modal } from 'react-bootstrap';
 import { keycloak } from "../../App";
+import { API_URL } from "../../config";
 
 const CareLogModal = ({ show, handleClose, onSuccess }) => {
     //Default the category to OTHER
@@ -8,7 +9,7 @@ const CareLogModal = ({ show, handleClose, onSuccess }) => {
 
   const handleSave = async () => {
     try {
-      const response = await fetch("http://localhost:8181/api/carelog", {
+      const response = await fetch(`${API_URL}/api/carelog`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

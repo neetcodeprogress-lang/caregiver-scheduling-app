@@ -10,6 +10,7 @@ import Availability from "./pages/Availability";
 import Shift from "./pages/Shift";
 
 import Layout from "./components/layout/Layout";
+import { API_URL } from "./config";
 
 //found in .env file
 export const keycloak = new Keycloak({
@@ -47,7 +48,7 @@ function App() {
     if (authenticated && !localUser) {
       // We call 'profile' without an ID because the
       // gateway/backend identifies it via the Token headers.
-      fetch("http://localhost:8181/api/user/profile", {
+      fetch(`${API_URL}/api/user/profile`, {
         headers: {
           Authorization: `Bearer ${keycloak.token}`,
         },
