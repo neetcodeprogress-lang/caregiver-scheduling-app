@@ -17,12 +17,12 @@ The React frontend lives in the separate [`caregiver-ui`](https://github.com/nee
 | `carelog-service` | Care logs (`/api/carelog`) | MongoDB `mongo-carelog` |
 | `notification-service` | Consumes Kafka events and sends SMS via Twilio (to be replaced by email) | — |
 
-Supporting containers: Keycloak (+ its own MySQL), Kafka + Zookeeper, Zipkin, Prometheus, Grafana.
+Supporting containers: Keycloak (+ its own MySQL), Kafka (KRaft), Zipkin, Prometheus, Grafana.
 
 ## Prerequisites
 
 - Docker with the compose plugin (your user in the `docker` group, or use `sudo`)
-- Java 17+ (Maven is **not** needed; use the included `./mvnw`)
+- Java 21+ (Maven is **not** needed; use the included `./mvnw`)
 - Node.js + npm for the frontend
 - ~10 GB free where Docker stores images. Check with `docker info --format '{{.DockerRootDir}}'`
   (see [Troubleshooting](#troubleshooting) if your root partition is small)

@@ -16,7 +16,6 @@ import java.util.concurrent.CompletableFuture;
 @RestController
 @RequestMapping("/api/schedule/shift")
 @RequiredArgsConstructor
-//@CrossOrigin(origins = "http://localhost:3001")
 public class ShiftController {
 
     private final ShiftService shiftService;

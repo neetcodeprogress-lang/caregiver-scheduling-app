@@ -31,7 +31,7 @@ public class ShiftService {
     private final WebClient.Builder webclientBuilder;
     private final AvailabilityRepository availabilityRepository;
     private final Tracer tracer;
-    private final KafkaTemplate kafkaTemplate;
+    private final KafkaTemplate<String, Object> kafkaTemplate;
 
     //manager's deal with shifts
     //manager can create a shift and assign a caregiver to it
@@ -47,22 +47,7 @@ public class ShiftService {
                 .bodyToMono(UserResponse.class)
                 .block(); // webclient makes a synchronous request with this
 
-        // check if place im trying to make a shift at is actually
-        // a part of their availability
-
-
-//        // get all availability rows for that user
-//        List<Availability> availabilityList =
-//                availabilityRepository.findAllByUserId(shiftRequest.getUserId());
-//
-//        // filter to matching day
-//        Availability availabilityForDay = availabilityList.stream()
-//                .filter(a -> a.getDay() == day)
-//                .findFirst()
-//                .orElseThrow(() -> new ResponseStatusException(
-//                        HttpStatus.BAD_REQUEST,
-//                        "Caregiver has no availability on " + day
-//                ));
+        // check the shift falls inside the caregiver's availability for that day
         String verifiedKeycloakId = user.getKeycloakId(); // should be caught by advice
         Availability availability = availabilityRepository
                 .findByKeycloakIdAndDay(verifiedKeycloakId, day)
