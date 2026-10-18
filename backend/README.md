@@ -73,7 +73,8 @@ In the `caregiver-ui` repo:
 
 ```
 npm install
-npm start
+cp .env.example .env
+npm run dev
 ```
 
 Open http://localhost:3001 and log in with a test user.
@@ -193,7 +194,7 @@ tailscale serve --bg --https=8445 http://127.0.0.1:8080
 
 Keycloak's public URL is set with `KC_HOSTNAME` in `docker-compose.homelab.yml` (the gateway still
 fetches keys from `http://keycloak:8080`). The frontend's Keycloak and API URLs are baked in at image
-build time (`REACT_APP_*` build args in `deploy.sh`).
+build time (`VITE_*` build args in `deploy.sh`).
 
 ## Troubleshooting
 
