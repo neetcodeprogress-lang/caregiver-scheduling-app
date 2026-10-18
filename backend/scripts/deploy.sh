@@ -23,8 +23,8 @@ if [[ -z ${SKIP_BUILD:-} ]]; then
   echo "==> Frontend image"
   UI_IMAGE=$REGISTRY/caregiver/caregiver-ui
   docker build -q -t "$UI_IMAGE:latest" -t "$UI_IMAGE:$TAG" \
-    --build-arg REACT_APP_KEYCLOAK_URL="https://$PUBLIC_HOST:8445/" \
-    --build-arg REACT_APP_API_URL="https://$PUBLIC_HOST:8444" \
+    --build-arg VITE_KEYCLOAK_URL="https://$PUBLIC_HOST:8445/" \
+    --build-arg VITE_API_URL="https://$PUBLIC_HOST:8444" \
     "$UI_DIR"
   docker push -q "$UI_IMAGE:latest"
   docker push -q "$UI_IMAGE:$TAG"
