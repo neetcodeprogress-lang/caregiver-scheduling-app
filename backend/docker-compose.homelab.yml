@@ -1,0 +1,86 @@
+# Homelab overrides, used by scripts/deploy.sh on the server:
+#   docker compose -f docker-compose.yml -f docker-compose.homelab.yml up -d
+# Every port is bound to 127.0.0.1; Tailscale Serve exposes the public ones over HTTPS:
+#   :8443 -> caregiver-ui (3001), :8444 -> api-gateway (8181), :8445 -> keycloak (8080)
+# PUBLIC_HOST and IMAGE_TAG come from the .env that deploy.sh writes on the server.
+
+x-app-image: &app
+  pull_policy: always
+
+services:
+  broker:
+    ports: !override
+      - "127.0.0.1:9092:9092"
+
+  zipkin:
+    ports: !override
+      - "127.0.0.1:9411:9411"
+
+  keycloak:
+    ports: !override
+      - "127.0.0.1:8080:8080"
+    environment:
+      # Issuer and login pages use the HTTPS URL; the gateway still talks to http://keycloak:8080
+      KC_HOSTNAME: https://${PUBLIC_HOST:?}:8445
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+
+  mongo-carelog:
+    ports: !override
+      - "127.0.0.1:27017:27017"
+
+  mysql-schedule:
+    ports: !override
+      - "127.0.0.1:3307:3306"
+
+  mysql-user:
+    ports: !override
+      - "127.0.0.1:3308:3306"
+
+  discovery-server:
+    <<: *app
+    image: localhost:5000/caregiver/discovery-server:${IMAGE_TAG:-latest}
+    ports: !override
+      - "127.0.0.1:8761:8761"
+
+  api-gateway:
+    <<: *app
+    image: localhost:5000/caregiver/api-gateway:${IMAGE_TAG:-latest}
+    ports: !override
+      - "127.0.0.1:8181:8080"
+    environment:
+      CORS_ALLOWED_ORIGINS: https://${PUBLIC_HOST:?}:8443
+      LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_SECURITY: INFO
+
+  schedule-service:
+    <<: *app
+    image: localhost:5000/caregiver/schedule-service:${IMAGE_TAG:-latest}
+
+  carelog-service:
+    <<: *app
+    image: localhost:5000/caregiver/carelog-service:${IMAGE_TAG:-latest}
+
+  user-service:
+    <<: *app
+    image: localhost:5000/caregiver/user-service:${IMAGE_TAG:-latest}
+
+  notification-service:
+    <<: *app
+    image: localhost:5000/caregiver/notification-service:${IMAGE_TAG:-latest}
+
+  caregiver-ui:
+    <<: *app
+    image: localhost:5000/caregiver/caregiver-ui:${IMAGE_TAG:-latest}
+    container_name: caregiver-ui
+    restart: always
+    ports:
+      - "127.0.0.1:3001:80"
+    depends_on:
+      - api-gateway
+
+  prometheus:
+    ports: !override
+      - "127.0.0.1:9090:9090"
+
+  grafana:
+    ports: !override
+      - "127.0.0.1:3000:3000"
