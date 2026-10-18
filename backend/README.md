@@ -17,7 +17,7 @@ The React frontend lives in the separate [`caregiver-ui`](https://github.com/nee
 | `carelog-service` | Care logs (`/api/carelog`) | MongoDB `mongo-carelog` |
 | `notification-service` | Consumes Kafka events and sends SMS via Twilio (to be replaced by email) | — |
 
-Supporting containers: Keycloak (+ its own MySQL), Kafka + Zookeeper, Zipkin, Prometheus, Grafana.
+Supporting containers: Keycloak (+ its own MySQL), Kafka (KRaft), Zipkin, Prometheus, Grafana.
 
 ## Prerequisites
 

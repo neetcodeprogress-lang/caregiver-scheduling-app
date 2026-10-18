@@ -1,27 +1,38 @@
+x-mysql-healthcheck: &mysql-healthcheck
+  # TCP ping fails while the entrypoint's init server (skip-networking) is still running
+  test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+  interval: 5s
+  timeout: 5s
+  retries: 20
+  start_period: 60s
+
 services:
 
-  zookeeper:
-    image: confluentinc/cp-zookeeper:7.0.1
-    container_name: zookeeper
-    environment:
-      ZOOKEEPER_CLIENT_PORT: 2181
-      ZOOKEEPER_TICK_TIME: 2000
-
+  ## Kafka (single node, KRaft mode, no Zookeeper)
   broker:
-    image: confluentinc/cp-kafka:7.0.1
+    image: apache/kafka:4.1.2
     container_name: broker
     ports:
       - "9092:9092"
-    depends_on:
-      - zookeeper
     environment:
-      KAFKA_BROKER_ID: 1
-      KAFKA_ZOOKEEPER_CONNECT: 'zookeeper:2181'
-      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_INTERNAL:PLAINTEXT
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENERS: PLAINTEXT://:9092,PLAINTEXT_INTERNAL://:29092,CONTROLLER://:9093
       KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092,PLAINTEXT_INTERNAL://broker:29092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,PLAINTEXT_INTERNAL:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT_INTERNAL
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
       KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:29092 > /dev/null"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 20s
 
   zipkin:
     image: openzipkin/zipkin
@@ -59,19 +70,20 @@ services:
     healthcheck:
       # Keycloak images often lack 'curl', so we use a bash TCP check
       test: [ "CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000; echo -e 'GET /health/live HTTP/1.1\r\nhost: localhost\r\nConnection: close\r\n\r\n' >&3; grep 'HTTP/1.1 200 OK' <&3" ]
-      interval: 3s      # Fast checks for rapid startup
+      interval: 3s
       timeout: 2s
-      retries: 10       # Try 10 times
-      start_period: 140s # Give it a head start?
+      retries: 10
+      start_period: 140s
     volumes:
       - ./realms/:/opt/keycloak/data/import/
     depends_on:
-      - mysql-keycloak
+      mysql-keycloak:
+        condition: service_healthy
 
   ## Keycloak mysql
   mysql-keycloak:
     container_name: mysql-keycloak
-    image: mysql:8.0
+    image: mysql:8.4
     volumes:
       - ./keycloak_mysql_data:/var/lib/mysql
     environment:
@@ -79,50 +91,44 @@ services:
       MYSQL_DATABASE: keycloak_caregiver
       MYSQL_USER: consoleUser
       MYSQL_PASSWORD: Test2323
-      #Allow connection?
       MYSQL_ROOT_HOST: '%'
+    healthcheck: *mysql-healthcheck
 
   ## Mongo Docker Compose Config
   mongo-carelog:
     container_name: mongo-carelog
-    image: mongo:4.4.14-rc0-focal
+    image: mongo:8.0
     restart: always
     ports:
       - "27017:27017"
-    expose:
-      - "27017"
     volumes:
       - ./mongo-data:/data/db
-
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
 
   ## MySQL Docker Compose Config
   mysql-schedule:
     container_name: mysql-schedule
-    image: mysql:5.7
+    image: mysql:8.4
     environment:
       MYSQL_ROOT_PASSWORD: Test2323
       MYSQL_DATABASE: schedule_service
       MYSQL_USER: consoleUser
       MYSQL_PASSWORD: Test2323
-#    healthcheck:
-#      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
-#      interval: 5s
-#      timeout: 5s
-#      retries: 10
     volumes:
       - ./mysql-schedule:/var/lib/mysql
-#      - ./mysql-config/my.cnf:/etc/mysql/conf.d/my.cnf
     ports:
       - "3307:3306"
     restart: always
-#    networks:
-#      - backend
-    # always, missing,
-    pull_policy: always
+    healthcheck: *mysql-healthcheck
 
   mysql-user:
     container_name: mysql-user
-    image: mysql:5.7
+    image: mysql:8.4
     environment:
       MYSQL_ROOT_PASSWORD: Test2323
       MYSQL_DATABASE: user_service
@@ -133,34 +139,34 @@ services:
     ports:
       - "3308:3306"
     restart: always
-    pull_policy: always
-
-
+    healthcheck: *mysql-healthcheck
 
   ## Eureka Server
   discovery-server:
-#    build: ./discovery-server
     image: neetcodeprogress/discovery-server:latest
     container_name: discovery-server
     ports:
       - "8761:8761"
     environment:
       SPRING_PROFILES_ACTIVE: docker
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "-o", "/dev/null", "http://localhost:8761/eureka/apps"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
     depends_on:
       - zipkin
     pull_policy: never
 
   ## Gateway
   api-gateway:
-#    build: ./api-gateway
     image: neetcodeprogress/api-gateway:latest
     env_file:
       - .env # maps parent .env variables into this container(i only needed keycloak_secret)
     container_name: api-gateway
     ports:
       - "8181:8080"
-    expose:
-      - "8181"
     environment:
       SPRING_PROFILES_ACTIVE: docker
       LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_SECURITY: TRACE
@@ -168,27 +174,26 @@ services:
       zipkin:
         condition: service_started
       discovery-server:
-        condition: service_started
+        condition: service_healthy
       keycloak:
         condition: service_healthy
     pull_policy: never
 
-    ## Individual services--------------------
+  ## Individual services--------------------
 
   ## schedule Docker Compose Config
   schedule-service:
     container_name: schedule-service
-#    build: ./schedule-service
     image: neetcodeprogress/schedule-service:latest
     environment:
       SPRING_PROFILES_ACTIVE: docker
     depends_on:
+      mysql-schedule:
+        condition: service_healthy
+      broker:
+        condition: service_healthy
       discovery-server:
-        condition: service_started
-#      mysql-schedule:
-#          condition: service_healthy
-      api-gateway:
-        condition: service_started
+        condition: service_healthy
       zipkin:
         condition: service_started
     pull_policy: never
@@ -196,34 +201,33 @@ services:
   ## Carelog
   carelog-service:
     container_name: carelog-service
-#    build: ./carelog-service
     image: neetcodeprogress/carelog-service:latest
-
     environment:
       SPRING_PROFILES_ACTIVE: docker
     restart: on-failure
     depends_on:
-      - mongo-carelog
-      - discovery-server
-#      - api-gateway
-      - zipkin
+      mongo-carelog:
+        condition: service_healthy
+      broker:
+        condition: service_healthy
+      discovery-server:
+        condition: service_healthy
+      zipkin:
+        condition: service_started
     pull_policy: never
-
 
   ## User
   user-service:
     container_name: user-service
-#    build: ./user-service
     image: neetcodeprogress/user-service:latest
     environment:
       SPRING_PROFILES_ACTIVE: docker
     restart: on-failure
     depends_on:
-#      - mysql-user
+      mysql-user:
+        condition: service_healthy
       discovery-server:
-        condition: service_started
-#      api-gateway:
-#        condition: service_started
+        condition: service_healthy
       zipkin:
         condition: service_started
     pull_policy: never
@@ -239,10 +243,12 @@ services:
       TWILIO_PHONE_NUMBER: ${TWILIO_PHONE_NUMBER} # This is the Number we are sending from
     restart: on-failure
     depends_on:
-#      - api-gateway
-      - discovery-server
-      - zipkin
-      - broker
+      broker:
+        condition: service_healthy
+      discovery-server:
+        condition: service_healthy
+      zipkin:
+        condition: service_started
     pull_policy: never
 
   ## Prometheus
@@ -266,16 +272,8 @@ services:
     restart: always
     ports:
       - "3000:3000"
-    links:
-      - prometheus:prometheus
     volumes:
       - ./grafana:/var/lib/grafana
     environment:
       - GF_SECURITY_ADMIN_USER=admin
       - GF_SECURITY_ADMIN_PASSWORD=password
-
-volumes:
-  keycloak_data:
-
-
-
