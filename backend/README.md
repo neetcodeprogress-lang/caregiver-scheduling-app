@@ -171,7 +171,8 @@ It builds the six service images with Jib and the frontend image (`caregiver-ui/
 them to the registry tagged `latest` and a timestamp, copies the compose files, `prometheus/`,
 `realms/` and `.env` to `~/caregiver` on the server, and runs `docker compose up -d` there with
 `docker-compose.homelab.yml` on top. The server's `.env` pins `IMAGE_TAG` to that timestamp; to roll
-back, edit it there and re-run `docker compose -f docker-compose.yml -f docker-compose.homelab.yml up -d`.
+back, edit it there and re-run `docker compose up -d` (the server `.env` also sets `COMPOSE_FILE`, so
+plain `docker compose` commands there use both files). Turning it on/off: see `../HOMELAB.md`.
 `SKIP_BUILD=1 scripts/deploy.sh` only syncs config and restarts.
 
 **Verify:**
