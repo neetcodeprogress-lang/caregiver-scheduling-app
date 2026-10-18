@@ -1,8 +1,8 @@
-# Homelab overrides, used by scripts/deploy.sh on the server:
-#   docker compose -f docker-compose.yml -f docker-compose.homelab.yml up -d
+# Homelab overrides, used by scripts/deploy.sh on the server. The server .env sets
+# COMPOSE_FILE=docker-compose.yml:docker-compose.homelab.yml, so plain `docker compose ...` uses both files.
 # Every port is bound to 127.0.0.1; Tailscale Serve exposes the public ones over HTTPS:
 #   :8443 -> caregiver-ui (3001), :8444 -> api-gateway (8181), :8445 -> keycloak (8080)
-# PUBLIC_HOST and IMAGE_TAG come from the .env that deploy.sh writes on the server.
+# PUBLIC_HOST, IMAGE_TAG and COMPOSE_FILE come from the .env that deploy.sh writes on the server.
 
 x-app-image: &app
   pull_policy: always
