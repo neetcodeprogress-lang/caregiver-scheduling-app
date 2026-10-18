@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { Button } from "react-bootstrap";
 import LogList from "../components/logs/LogList";
 import { keycloak } from "../App";
+import { API_URL } from "../config";
 import CareLogModal from "../components/logs/CareLogModal";
 
 export default function AllLogs() {
@@ -13,7 +14,7 @@ export default function AllLogs() {
   const fetchLogs = useCallback(() => {
     setIsLoading(true);
 
-    fetch("http://localhost:8181/api/carelog", {
+    fetch(`${API_URL}/api/carelog`, {
       method: "GET",
       headers: {
         "Content-Type": "application/json",

@@ -11,6 +11,7 @@ import {
   Badge,
 } from "react-bootstrap";
 import { keycloak } from "../App";
+import { API_URL } from "../config";
 
 export default function Shift({ localUser }) {
   const isManager = localUser.title === "MANAGER";
@@ -42,7 +43,7 @@ export default function Shift({ localUser }) {
 
   const fetchAllCaregivers = async () => {
     try {
-      const res = await fetch("http://localhost:8181/api/user", {
+      const res = await fetch(`${API_URL}/api/user`, {
         headers: {
           Authorization: `Bearer ${keycloak.token}`,
         },
@@ -63,7 +64,7 @@ export default function Shift({ localUser }) {
 
   const fetchAllShifts = async () => {
     try {
-      const res = await fetch("http://localhost:8181/api/schedule/shift", {
+      const res = await fetch(`${API_URL}/api/schedule/shift`, {
         headers: { Authorization: `Bearer ${keycloak.token}` },
       });
       if (res.ok) setShifts(await res.json());
@@ -74,7 +75,7 @@ export default function Shift({ localUser }) {
 
   const fetchMyShifts = async () => {
     try {
-      const res = await fetch("http://localhost:8181/api/schedule/shift/me", {
+      const res = await fetch(`${API_URL}/api/schedule/shift/me`, {
         headers: {
           Authorization: `Bearer ${keycloak.token}`,
           "X-User-Id": localUser.keycloakId,
@@ -97,7 +98,7 @@ export default function Shift({ localUser }) {
 
     try {
       const res = await fetch(
-        `http://localhost:8181/api/schedule/availability/${userId}`,
+        `${API_URL}/api/schedule/availability/${userId}`,
         {
           headers: {
             Authorization: `Bearer ${keycloak.token}`,
@@ -114,7 +115,7 @@ export default function Shift({ localUser }) {
   const handleCreateShift = async () => {
     setMessage(null);
     try {
-      const res = await fetch("http://localhost:8181/api/schedule/shift", {
+      const res = await fetch(`${API_URL}/api/schedule/shift`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -154,7 +155,7 @@ export default function Shift({ localUser }) {
     if (!window.confirm("Are you sure you want to delete this shift?")) return;
     try {
       const res = await fetch(
-        `http://localhost:8181/api/schedule/shift/${shiftId}`,
+        `${API_URL}/api/schedule/shift/${shiftId}`,
         {
           method: "DELETE",
           headers: { Authorization: `Bearer ${keycloak.token}` },

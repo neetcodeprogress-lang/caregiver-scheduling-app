@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Row, Col, Form, Button, Card, Alert } from "react-bootstrap";
 import { keycloak } from "../App";
+import { API_URL } from "../config";
 
 const DAYS = [
   "SUNDAY",
@@ -30,7 +31,7 @@ export default function Availability({ localUser, token }) {
   const fetchAvailability = async () => {
     try {
       const response = await fetch(
-        "http://localhost:8181/api/schedule/availability/me",
+        `${API_URL}/api/schedule/availability/me`,
         {
           headers: {
             Authorization: `Bearer ${keycloak.token}`,
@@ -80,7 +81,7 @@ export default function Availability({ localUser, token }) {
 
     try {
       const response = await fetch(
-        "http://localhost:8181/api/schedule/availability/batch",
+        `${API_URL}/api/schedule/availability/batch`,
         {
           method: "POST",
           headers: {
