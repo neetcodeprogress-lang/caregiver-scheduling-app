@@ -22,7 +22,7 @@ Supporting containers: Keycloak (+ its own MySQL), Kafka + Zookeeper, Zipkin, Pr
 ## Prerequisites
 
 - Docker with the compose plugin (your user in the `docker` group, or use `sudo`)
-- Java 17+ (Maven is **not** needed; use the included `./mvnw`)
+- Java 21+ (Maven is **not** needed; use the included `./mvnw`)
 - Node.js + npm for the frontend
 - ~10 GB free where Docker stores images. Check with `docker info --format '{{.DockerRootDir}}'`
   (see [Troubleshooting](#troubleshooting) if your root partition is small)
