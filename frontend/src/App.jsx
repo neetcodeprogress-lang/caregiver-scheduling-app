@@ -1,7 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 
 import { Routes, Route } from "react-router-dom";
-import Keycloak from "keycloak-js";
 
 // pages
 import Home from "./pages/Home";
@@ -11,13 +10,8 @@ import Shift from "./pages/Shift";
 
 import Layout from "./components/layout/Layout";
 import { API_URL } from "./config";
+import { keycloak } from "./keycloak";
 
-//found in .env file
-export const keycloak = new Keycloak({
-  url: process.env.REACT_APP_KEYCLOAK_URL,
-  realm: process.env.REACT_APP_KEYCLOAK_REALM,
-  clientId: process.env.REACT_APP_KEYCLOAK_CLIENT_ID,
-});
 function App() {
   const [authenticated, setAuthenticated] = useState(false);
   const [localUser, setLocalUser] = useState(null);
