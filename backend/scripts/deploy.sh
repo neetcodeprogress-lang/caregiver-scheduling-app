@@ -1,19 +1,19 @@
 #!/usr/bin/env bash
 # Build every image on this machine, push it to the homelab registry and restart the stack there.
-# Usage: scripts/deploy.sh          (run from caregiver-parent/, after `ssh-add`)
+# Usage: scripts/deploy.sh          (run from backend/, after `ssh-add`)
 #        SKIP_BUILD=1 scripts/deploy.sh   (only sync config and restart, reusing IMAGE_TAG=latest)
-# Needs: Docker, ssh access to $SSH_HOST, ../caregiver-ui next to this repo.
+# Needs: Docker, ssh access to $SSH_HOST, the frontend in ../frontend (monorepo layout).
 set -euo pipefail
 
 SSH_HOST=${SSH_HOST:-homelab}
 PUBLIC_HOST=${PUBLIC_HOST:-homelab.oarfish-universe.ts.net}
 REGISTRY=${REGISTRY:-$PUBLIC_HOST:5443}   # Tailscale Serve -> registry on 127.0.0.1:5000
-UI_DIR=${UI_DIR:-../caregiver-ui}
+UI_DIR=${UI_DIR:-../frontend}
 REMOTE_DIR=caregiver
 TAG=${SKIP_BUILD:+latest}
 TAG=${TAG:-$(date +%Y%m%d-%H%M%S)}
 
-[[ -f docker-compose.homelab.yml ]] || { echo "Run from caregiver-parent/" >&2; exit 1; }
+[[ -f docker-compose.homelab.yml ]] || { echo "Run from backend/" >&2; exit 1; }
 ssh -o BatchMode=yes "$SSH_HOST" true || { echo "Cannot ssh to $SSH_HOST (did you run ssh-add?)" >&2; exit 1; }
 
 if [[ -z ${SKIP_BUILD:-} ]]; then

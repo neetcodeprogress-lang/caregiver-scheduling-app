@@ -1,0 +1,58 @@
+# Caregiver Scheduling App
+
+A shared log and scheduling tool for families who split caregiving between several part-time caregivers. Caregivers record what happened during their time (meals, water, sleep, restroom, medication, anything else) and set when they're available. A manager schedules shifts inside that availability.
+
+## How it works
+
+```mermaid
+flowchart LR
+    UI[React frontend<br/>Vite] -->|Bearer token| GW[API Gateway<br/>Spring Cloud Gateway]
+    UI -->|login| KC[Keycloak]
+    GW -->|validates JWT| KC
+    GW --> US[user-service<br/>MySQL]
+    GW --> SS[schedule-service<br/>MySQL]
+    GW --> CS[carelog-service<br/>MongoDB]
+    SS -->|checks user exists| US
+    SS -->|shift events| K[(Kafka)]
+    CS -->|carelog events| K
+    K --> NS[notification-service<br/>Twilio SMS]
+    EU[Eureka<br/>discovery-server] -.-> GW
+```
+
+- **Frontend:** React (Vite). Logs in through Keycloak and calls everything through the gateway.
+- **API gateway:** the single entry point. It validates Keycloak tokens, handles CORS and routes `/api/**` to the services it finds through Eureka.
+- **user-service:** user profiles, created on first login from the Keycloak token.
+- **schedule-service:** caregiver availability and shifts. A shift has to fall inside the caregiver's availability and can't overlap another shift. Creating one publishes a Kafka event.
+- **carelog-service:** care log entries (category + description), newest first.
+- **notification-service:** consumes Kafka events and texts the caregiver when they're scheduled.
+- **Observability:** Zipkin for distributed tracing, Prometheus + Grafana for metrics.
+
+There are two roles. **Managers** see every caregiver's availability and create shifts. **Caregivers** set their availability, see their own shifts and write care logs.
+
+## Running it locally
+
+You need Docker (with compose), Java 21 and Node.js.
+
+```bash
+cd backend
+cp .env.example .env              # fill in KEYCLOAK_SECRET (openssl rand -hex 32)
+./mvnw compile jib:dockerBuild    # build the service images
+docker compose up -d              # start everything (Keycloak takes 1-2 minutes)
+
+cd ../frontend
+cp .env.example .env
+npm install
+npm run dev                       # http://localhost:3001
+```
+
+Test logins: `manager1` / `password` and `caregiver1` / `password`. The passwords in the compose files and the realm are local dev defaults only. Real keys go in `.env`, which is git-ignored.
+
+More detail: [backend/README.md](backend/README.md) and [frontend/README.md](frontend/README.md).
+
+## Project history
+
+- **Feb & Mar 2026: V1.** I built it by hand as two repos, `caregiver-parent` (backend) and `caregiver-ui` (frontend), both now archived.
+- **Oct 2026:** I got V1 running again and upgraded it with AI help (Claude): Spring Boot 4 / Java 21, newer databases, Kafka without Zookeeper, Create React App → Vite, and a homelab deployment.
+- **Nov 2026:** I merged both repos into this one, keeping their full history under `backend/` and `frontend/`. The tag [`v1`](../../tree/v1) marks that point. Older merge messages mention PR numbers like `#11`; those refer to PRs in the archived repos, not this one.
+- **V2:** written by me, on top of `v1`.
+

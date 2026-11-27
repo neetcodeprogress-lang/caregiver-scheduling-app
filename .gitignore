@@ -1,0 +1,11 @@
+# Repo-wide ignores. backend/.gitignore and frontend/.gitignore still apply in their folders.
+
+# IntelliJ (created when you open the monorepo root)
+.idea/
+*.iml
+
+# macOS
+.DS_Store
+
+# Secrets: never commit real keys (.env.example files are fine)
+.env
