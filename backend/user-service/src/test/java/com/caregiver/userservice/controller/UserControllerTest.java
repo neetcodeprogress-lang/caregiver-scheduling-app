@@ -6,6 +6,7 @@ import com.caregiver.userservice.service.UserService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -15,6 +16,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -55,8 +57,22 @@ class UserControllerTest {
 
     @Test
     void deleteAllUsers_endpointNoLongerExists() throws Exception {
-        // Act + Assert: /api/user only supports GET and POST now, so DELETE is "method not allowed"
+        // Act + Assert: /api/user only supports GET now, so DELETE is "method not allowed"
         mockMvc.perform(delete("/api/user").header("X-User-Title", "MANAGER"))
+                .andExpect(status().isMethodNotAllowed());
+
+        verifyNoInteractions(userService);
+    }
+
+    @Test
+    void createUser_endpointNoLongerExists() throws Exception {
+        // Act + Assert: users are only created from their Keycloak token (GET /api/user/profile),
+        // so a client can't make up its own keycloakId or title
+        mockMvc.perform(post("/api/user")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"keycloakId": "made-up", "email": "x@example.com", "title": "MANAGER"}
+                                """))
                 .andExpect(status().isMethodNotAllowed());
 
         verifyNoInteractions(userService);
