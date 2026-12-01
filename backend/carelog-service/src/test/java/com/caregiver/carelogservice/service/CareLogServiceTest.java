@@ -1,0 +1,68 @@
+package com.caregiver.carelogservice.service;
+
+import com.caregiver.carelogservice.dto.CareLogRequest;
+import com.caregiver.carelogservice.dto.CareLogResponse;
+import com.caregiver.carelogservice.event.CareLogCreatedEvent;
+import com.caregiver.carelogservice.model.CareLog;
+import com.caregiver.carelogservice.model.Category;
+import com.caregiver.carelogservice.repository.CareLogRepository;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.kafka.core.KafkaTemplate;
+
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+/**
+ * Unit tests for CareLogService. MongoDB and Kafka are replaced by fakes (Mockito "mocks").
+ *
+ *   when(x).thenReturn(y)  ->  "when the service calls x, give it y"
+ *   verify(fake).x(...)    ->  "check that the service called x with these values"
+ */
+@ExtendWith(MockitoExtension.class)
+class CareLogServiceTest {
+
+    @Mock private CareLogRepository careLogRepository;                    // fake database
+    @Mock private KafkaTemplate<String, CareLogCreatedEvent> kafkaTemplate; // fake message queue
+    @InjectMocks private CareLogService careLogService;                   // real service, built with the fakes
+
+    @Test
+    void createCareLog_savesItAndSendsNotification() {
+        // Arrange
+        CareLogRequest request = CareLogRequest.builder()
+                .category(Category.FOOD).description("Ate half a bowl of oatmeal")
+                .build();
+
+        // Act
+        careLogService.createCareLog(request);
+
+        // Assert
+        verify(careLogRepository).save(CareLog.builder()
+                .category(Category.FOOD).description("Ate half a bowl of oatmeal")
+                .build());
+        // The id is null because the fake database doesn't assign one
+        verify(kafkaTemplate).send("notificationTopic", new CareLogCreatedEvent(null));
+    }
+
+    @Test
+    void getAllCareLogs_returnsEveryLog() {
+        // Arrange
+        when(careLogRepository.findAllByOrderByCreatedAtDesc()).thenReturn(List.of(
+                CareLog.builder().id("log-2").category(Category.SLEEP).build(),
+                CareLog.builder().id("log-1").category(Category.FOOD).build()));
+
+        // Act
+        List<CareLogResponse> result = careLogService.getAllCareLogs();
+
+        // Assert
+        assertEquals(2, result.size());
+        assertEquals("log-2", result.get(0).getId());
+        assertEquals(Category.SLEEP, result.get(0).getCategory());
+    }
+}

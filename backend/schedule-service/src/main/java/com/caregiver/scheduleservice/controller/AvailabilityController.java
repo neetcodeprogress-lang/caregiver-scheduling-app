@@ -43,8 +43,8 @@ public class AvailabilityController {
 
     @GetMapping()
     @ResponseStatus(HttpStatus.OK)
-    public void getAllAvailability() {
-        availabilityService.getAllAvailability();
+    public List<AvailabilityResponse> getAllAvailability() {
+        return availabilityService.getAllAvailability();
     }
 
     // Intended to be used by manager to see users availability
