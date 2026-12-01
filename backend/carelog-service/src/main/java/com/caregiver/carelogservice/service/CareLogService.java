@@ -38,13 +38,6 @@ public class CareLogService {
         return careLogs.stream().map(this::mapToCareLogResponse).toList();
     }
 
-    /**
-     * Intended to clear the mongodb of all care logs.
-     */
-    public void deleteAllCareLogs() {
-        careLogRepository.deleteAll();
-    }
-
     private CareLogResponse mapToCareLogResponse(CareLog carelog) {
         return CareLogResponse.builder()
                 .id(carelog.getId())

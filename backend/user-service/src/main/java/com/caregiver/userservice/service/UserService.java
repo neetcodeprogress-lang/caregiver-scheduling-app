@@ -74,11 +74,6 @@ public class UserService {
         return mapToUserResponse(user);
     }
 
-    //for testing
-    public void deleteAllUsers() {
-        userRepo.deleteAll();
-    }
-
 
     //map to dto
     private UserResponse mapToUserResponse(User user) {

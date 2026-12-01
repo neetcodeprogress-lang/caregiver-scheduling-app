@@ -84,7 +84,7 @@ class ShiftControllerTest {
                 .build()));
 
         // Act + Assert
-        mockMvc.perform(get("/api/schedule/shift"))
+        mockMvc.perform(get("/api/schedule/shift").header("X-User-Title", "MANAGER"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].date").value("2026-12-07"))
                 .andExpect(jsonPath("$[0].start").value("09:00"))
@@ -94,7 +94,7 @@ class ShiftControllerTest {
     @Test
     void deleteShift_returns204() throws Exception {
         // Act + Assert
-        mockMvc.perform(delete("/api/schedule/shift/1"))
+        mockMvc.perform(delete("/api/schedule/shift/1").header("X-User-Title", "MANAGER"))
                 .andExpect(status().isNoContent());
 
         verify(shiftService).deleteShift(1);
