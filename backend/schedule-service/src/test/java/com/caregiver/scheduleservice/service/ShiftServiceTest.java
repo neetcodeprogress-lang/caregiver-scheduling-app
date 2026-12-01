@@ -40,6 +40,8 @@ import static org.mockito.Mockito.when;
  *
  *   when(x).thenReturn(y)  ->  "when the service calls x, give it y"
  *   verify(fake).x(...)    ->  "check that the service called x with these values"
+ *   ArgumentCaptor         ->  "catch the object the service passed to a fake, so we can check its fields"
+ *                              (wrapped in the savedShift() helper at the bottom)
  */
 @ExtendWith(MockitoExtension.class)
 class ShiftServiceTest {
@@ -169,7 +171,12 @@ class ShiftServiceTest {
                 .build();
     }
 
-    /** Returns the Shift that the service passed to shiftRepository.save(...). */
+    /**
+     * Returns the Shift that the service passed to shiftRepository.save(...), so a test can check its fields.
+     *   1. Create a captor (a "catcher") for Shift objects.
+     *   2. verify(...).save(captor.capture()) checks that save was called, and the captor keeps the Shift it was given.
+     *   3. captor.getValue() hands that Shift back.
+     */
     private Shift savedShift() {
         ArgumentCaptor<Shift> captor = ArgumentCaptor.forClass(Shift.class);
         verify(shiftRepository).save(captor.capture());

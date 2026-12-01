@@ -31,6 +31,8 @@ import static org.mockito.Mockito.when;
  *
  *   when(x).thenReturn(y)  ->  "when the service calls x, give it y"
  *   verify(fake).x(...)    ->  "check that the service called x with these values"
+ *   ArgumentCaptor         ->  "catch the object the service passed to a fake, so we can check its fields"
+ *                              (wrapped in the savedAvailability() helper at the bottom)
  */
 @ExtendWith(MockitoExtension.class)
 class AvailabilityServiceTest {
@@ -122,7 +124,12 @@ class AvailabilityServiceTest {
                 .build();
     }
 
-    /** Returns the Availability that the service passed to availabilityRepository.save(...). */
+    /**
+     * Returns the Availability that the service passed to availabilityRepository.save(...), so a test can check its fields.
+     *   1. Create a captor (a "catcher") for Availability objects.
+     *   2. verify(...).save(captor.capture()) checks that save was called, and the captor keeps the Availability it was given.
+     *   3. captor.getValue() hands that Availability back.
+     */
     private Availability savedAvailability() {
         ArgumentCaptor<Availability> captor = ArgumentCaptor.forClass(Availability.class);
         verify(availabilityRepository).save(captor.capture());

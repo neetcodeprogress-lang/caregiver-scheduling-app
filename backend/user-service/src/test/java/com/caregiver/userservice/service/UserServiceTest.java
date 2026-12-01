@@ -26,6 +26,8 @@ import static org.mockito.Mockito.when;
  *
  *   when(x).thenReturn(y)  ->  "when the service calls x, give it y"
  *   any(User.class)        ->  "any User"
+ *   ArgumentCaptor         ->  "catch the object the service passed to a fake, so we can check its fields"
+ *                              (wrapped in the savedUser() helper at the bottom)
  */
 @ExtendWith(MockitoExtension.class)
 class UserServiceTest {
@@ -80,7 +82,12 @@ class UserServiceTest {
         assertEquals(HttpStatus.NOT_FOUND, error.getStatusCode());
     }
 
-    /** Returns the User that the service passed to userRepo.save(...). */
+    /**
+     * Returns the User that the service passed to userRepo.save(...), so a test can check its fields.
+     *   1. Create a captor (a "catcher") for User objects.
+     *   2. verify(...).save(captor.capture()) checks that save was called, and the captor keeps the User it was given.
+     *   3. captor.getValue() hands that User back.
+     */
     private User savedUser() {
         ArgumentCaptor<User> captor = ArgumentCaptor.forClass(User.class);
         verify(userRepo).save(captor.capture());
