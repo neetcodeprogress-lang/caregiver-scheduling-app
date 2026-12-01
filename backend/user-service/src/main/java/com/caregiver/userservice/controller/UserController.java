@@ -2,6 +2,7 @@ package com.caregiver.userservice.controller;
 
 import com.caregiver.userservice.dto.UserRequest;
 import com.caregiver.userservice.dto.UserResponse;
+import com.caregiver.userservice.exceptions.UserForbiddenException;
 import com.caregiver.userservice.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -24,13 +25,12 @@ public class UserController {
 
     @GetMapping
     @ResponseStatus(HttpStatus.OK)
-    public List<UserResponse> getAllUsers() {
+    public List<UserResponse> getAllUsers(@RequestHeader("X-User-Title") String title) {
+        // X-User-Title is set by the gateway from the Keycloak token, so it can be trusted here
+        if (!"MANAGER".equalsIgnoreCase(title)) {
+            throw new UserForbiddenException("Only Managers can view all users");
+        }
         return userService.getAllUsers();
-    }
-
-    @DeleteMapping
-    public void deleteAllUsers() {
-        userService.deleteAllUsers();
     }
 
     @GetMapping("/{userId}")

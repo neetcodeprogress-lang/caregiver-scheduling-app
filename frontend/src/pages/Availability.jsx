@@ -35,7 +35,6 @@ export default function Availability({ localUser, token }) {
         {
           headers: {
             Authorization: `Bearer ${keycloak.token}`,
-            "X-User-Id": localUser.keycloakId,
           },
         },
       );
@@ -87,7 +86,6 @@ export default function Availability({ localUser, token }) {
           headers: {
             "Content-Type": "application/json",
             Authorization: `Bearer ${keycloak.token}`,
-            "X-User-Id": localUser.keycloakId,
           },
           body: JSON.stringify(batchRequests),
         },

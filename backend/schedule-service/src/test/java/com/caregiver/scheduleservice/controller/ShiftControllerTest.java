@@ -16,6 +16,7 @@ import java.time.LocalTime;
 import java.util.List;
 
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.asyncDispatch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -84,7 +85,7 @@ class ShiftControllerTest {
                 .build()));
 
         // Act + Assert
-        mockMvc.perform(get("/api/schedule/shift"))
+        mockMvc.perform(get("/api/schedule/shift").header("X-User-Title", "MANAGER"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].date").value("2026-12-07"))
                 .andExpect(jsonPath("$[0].start").value("09:00"))
@@ -94,9 +95,29 @@ class ShiftControllerTest {
     @Test
     void deleteShift_returns204() throws Exception {
         // Act + Assert
-        mockMvc.perform(delete("/api/schedule/shift/1"))
+        mockMvc.perform(delete("/api/schedule/shift/1").header("X-User-Title", "MANAGER"))
                 .andExpect(status().isNoContent());
 
         verify(shiftService).deleteShift(1);
+    }
+
+    @Test
+    void getAllShifts_asCaregiver_isRejected() throws Exception {
+        // Act + Assert (422 for now; see the note in createShift_asCaregiver_isRejected)
+        mockMvc.perform(get("/api/schedule/shift").header("X-User-Title", "CAREGIVER"))
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(content().string("Only Managers can view all shifts"));
+
+        verifyNoInteractions(shiftService);
+    }
+
+    @Test
+    void deleteShift_asCaregiver_isRejected() throws Exception {
+        // Act + Assert (422 for now; see the note in createShift_asCaregiver_isRejected)
+        mockMvc.perform(delete("/api/schedule/shift/1").header("X-User-Title", "CAREGIVER"))
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(content().string("Only Managers can delete shifts"));
+
+        verifyNoInteractions(shiftService);
     }
 }

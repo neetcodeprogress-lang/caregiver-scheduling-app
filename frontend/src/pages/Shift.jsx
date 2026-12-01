@@ -78,7 +78,6 @@ export default function Shift({ localUser }) {
       const res = await fetch(`${API_URL}/api/schedule/shift/me`, {
         headers: {
           Authorization: `Bearer ${keycloak.token}`,
-          "X-User-Id": localUser.keycloakId,
         },
       });
       if (res.ok) setShifts(await res.json());
@@ -102,7 +101,6 @@ export default function Shift({ localUser }) {
         {
           headers: {
             Authorization: `Bearer ${keycloak.token}`,
-            "X-User-Title": "MANAGER",
           },
         },
       );
@@ -120,7 +118,6 @@ export default function Shift({ localUser }) {
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${keycloak.token}`,
-          "X-User-Title": "MANAGER",
         },
         body: JSON.stringify({
           userId: selectedCaregiver.id,

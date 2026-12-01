@@ -26,9 +26,7 @@ public class ShiftController {
     @TimeLimiter(name = "user")
     public CompletableFuture<String> createShift(@RequestBody ShiftRequest shiftRequest,
                                                  @RequestHeader("X-User-Title") String title) {
-        if (!title.equalsIgnoreCase("MANAGER")) {
-            throw new UserForbiddenException("Only Managers can schedule shifts");
-        }
+        requireManager(title, "Only Managers can schedule shifts");
         return CompletableFuture.supplyAsync(() -> shiftService.createShift(shiftRequest));
 
     }
@@ -39,7 +37,8 @@ public class ShiftController {
 
     @GetMapping
     @ResponseStatus(HttpStatus.OK)
-    public List<ShiftResponse> getAllShifts() {
+    public List<ShiftResponse> getAllShifts(@RequestHeader("X-User-Title") String title) {
+        requireManager(title, "Only Managers can view all shifts");
         return shiftService.getAllShifts();
     }
 
@@ -52,7 +51,16 @@ public class ShiftController {
     //manager delete
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteShift(@PathVariable Integer id) {
+    public void deleteShift(@PathVariable Integer id,
+                            @RequestHeader("X-User-Title") String title) {
+        requireManager(title, "Only Managers can delete shifts");
         shiftService.deleteShift(id);
+    }
+
+    // X-User-Title is set by the gateway from the Keycloak token, so it can be trusted here
+    private static void requireManager(String title, String message) {
+        if (!"MANAGER".equalsIgnoreCase(title)) {
+            throw new UserForbiddenException(message);
+        }
     }
 }
