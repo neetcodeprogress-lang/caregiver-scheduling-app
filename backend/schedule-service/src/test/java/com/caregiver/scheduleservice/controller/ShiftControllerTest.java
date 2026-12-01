@@ -2,6 +2,7 @@ package com.caregiver.scheduleservice.controller;
 
 import com.caregiver.scheduleservice.dto.ShiftRequest;
 import com.caregiver.scheduleservice.dto.ShiftResponse;
+import com.caregiver.scheduleservice.exceptions.ShiftNotFoundException;
 import com.caregiver.scheduleservice.service.ShiftService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,6 +16,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
 
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -67,12 +69,11 @@ class ShiftControllerTest {
     @Test
     void createShift_asCaregiver_isRejected() throws Exception {
         // Act + Assert
-        // Note: GlobalControllerAdvice currently turns this into 422; 403 Forbidden would be more usual
         mockMvc.perform(post("/api/schedule/shift")
                         .header("X-User-Title", "CAREGIVER")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(SHIFT_JSON))
-                .andExpect(status().isUnprocessableContent())
+                .andExpect(status().isForbidden())
                 .andExpect(content().string("Only Managers can schedule shifts"));
     }
 
@@ -102,10 +103,21 @@ class ShiftControllerTest {
     }
 
     @Test
+    void deleteShift_unknownId_returns404() throws Exception {
+        // Arrange
+        doThrow(new ShiftNotFoundException("Shift not found")).when(shiftService).deleteShift(99);
+
+        // Act + Assert
+        mockMvc.perform(delete("/api/schedule/shift/99").header("X-User-Title", "MANAGER"))
+                .andExpect(status().isNotFound())
+                .andExpect(content().string("Shift not found"));
+    }
+
+    @Test
     void getAllShifts_asCaregiver_isRejected() throws Exception {
-        // Act + Assert (422 for now; see the note in createShift_asCaregiver_isRejected)
+        // Act + Assert
         mockMvc.perform(get("/api/schedule/shift").header("X-User-Title", "CAREGIVER"))
-                .andExpect(status().isUnprocessableContent())
+                .andExpect(status().isForbidden())
                 .andExpect(content().string("Only Managers can view all shifts"));
 
         verifyNoInteractions(shiftService);
@@ -113,9 +125,9 @@ class ShiftControllerTest {
 
     @Test
     void deleteShift_asCaregiver_isRejected() throws Exception {
-        // Act + Assert (422 for now; see the note in createShift_asCaregiver_isRejected)
+        // Act + Assert
         mockMvc.perform(delete("/api/schedule/shift/1").header("X-User-Title", "CAREGIVER"))
-                .andExpect(status().isUnprocessableContent())
+                .andExpect(status().isForbidden())
                 .andExpect(content().string("Only Managers can delete shifts"));
 
         verifyNoInteractions(shiftService);

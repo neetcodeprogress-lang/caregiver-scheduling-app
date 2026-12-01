@@ -48,20 +48,19 @@ check "list users"                              200 "${M[@]}" "$GATEWAY/api/user
 check "get caregiver by id"                     200 "${M[@]}" "$GATEWAY/api/user/$CID"
 check "unknown user id"                         404 "${M[@]}" "$GATEWAY/api/user/999999"
 
-# 422 on forbidden actions is a known bug (UserForbiddenException should map to 403, see TODO Phase 6)
 echo "Availability"
 check "caregiver saves Monday 09-17"            '2..' "${C[@]}" "${J[@]}" -H "X-User-Id: $CKID" -X POST "$GATEWAY/api/schedule/availability/batch" \
   -d "[{\"userId\":$CID,\"keycloakId\":\"$CKID\",\"day\":\"MONDAY\",\"start\":\"09:00\",\"end\":\"17:00\"}]"
 check "caregiver reads own availability"        200 "${C[@]}" -H "X-User-Id: $CKID" "$GATEWAY/api/schedule/availability/me"
 check "manager reads caregiver availability"    200 "${M[@]}" -H "X-User-Title: MANAGER" "$GATEWAY/api/schedule/availability/$CID"
-check "caregiver can't read others' availability" '403|422' "${C[@]}" -H "X-User-Title: CAREGIVER" "$GATEWAY/api/schedule/availability/$MID"
+check "caregiver can't read others' availability" 403 "${C[@]}" -H "X-User-Title: CAREGIVER" "$GATEWAY/api/schedule/availability/$MID"
 
 echo "Shifts"
 shift_body() { echo "{\"userId\":$CID,\"date\":\"$MONDAY\",\"start\":\"$1\",\"end\":\"$2\"}"; }
 check "manager creates shift in availability"   '2..' "${M[@]}" "${J[@]}" -H "X-User-Title: MANAGER" -X POST "$GATEWAY/api/schedule/shift" -d "$(shift_body 10:00 12:00)"
 check "shift outside availability is rejected"  400 "${M[@]}" "${J[@]}" -H "X-User-Title: MANAGER" -X POST "$GATEWAY/api/schedule/shift" -d "$(shift_body 18:00 20:00)"
 check "overlapping shift is rejected"           409 "${M[@]}" "${J[@]}" -H "X-User-Title: MANAGER" -X POST "$GATEWAY/api/schedule/shift" -d "$(shift_body 11:00 13:00)"
-check "caregiver can't create shifts"           '403|422' "${C[@]}" "${J[@]}" -H "X-User-Title: CAREGIVER" -X POST "$GATEWAY/api/schedule/shift" -d "$(shift_body 14:00 15:00)"
+check "caregiver can't create shifts"           403 "${C[@]}" "${J[@]}" -H "X-User-Title: CAREGIVER" -X POST "$GATEWAY/api/schedule/shift" -d "$(shift_body 14:00 15:00)"
 check "caregiver sees own shifts"               200 "${C[@]}" -H "X-User-Id: $CKID" "$GATEWAY/api/schedule/shift/me"
 SID=$(json '[s["id"] for s in d if s["date"]=="'"$MONDAY"'"][-1] if d else ""')
 check "manager lists all shifts"                200 "${M[@]}" "$GATEWAY/api/schedule/shift"

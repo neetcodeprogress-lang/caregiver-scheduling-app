@@ -1,6 +1,7 @@
 package com.caregiver.scheduleservice.controller;
 
 import com.caregiver.scheduleservice.dto.AvailabilityResponse;
+import com.caregiver.scheduleservice.exceptions.AvailabilityNotFoundException;
 import com.caregiver.scheduleservice.service.AvailabilityService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -57,11 +58,22 @@ class AvailabilityControllerTest {
     }
 
     @Test
+    void getUserAvailability_noneSaved_returns404() throws Exception {
+        // Arrange
+        when(availabilityService.getAvailability(7))
+                .thenThrow(new AvailabilityNotFoundException("No availability found for user 7"));
+
+        // Act + Assert
+        mockMvc.perform(get("/api/schedule/availability/7").header("X-User-Title", "MANAGER"))
+                .andExpect(status().isNotFound())
+                .andExpect(content().string("No availability found for user 7"));
+    }
+
+    @Test
     void getUserAvailability_asCaregiver_isRejected() throws Exception {
         // Act + Assert
-        // Note: GlobalControllerAdvice currently turns this into 422; 403 Forbidden would be more usual
         mockMvc.perform(get("/api/schedule/availability/7").header("X-User-Title", "CAREGIVER"))
-                .andExpect(status().isUnprocessableContent())
+                .andExpect(status().isForbidden())
                 .andExpect(content().string("Only Managers can view other users"));
     }
 
