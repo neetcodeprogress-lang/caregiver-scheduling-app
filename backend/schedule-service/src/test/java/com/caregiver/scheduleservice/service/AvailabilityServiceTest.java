@@ -85,10 +85,11 @@ class AvailabilityServiceTest {
         when(availabilityRepository.findAll()).thenReturn(rows);
 
         // Act
-        List<Availability> result = availabilityService.getAllAvailability();
+        List<AvailabilityResponse> result = availabilityService.getAllAvailability();
 
         // Assert
-        assertThat(result).isEqualTo(rows);
+        assertThat(result).extracting(AvailabilityResponse::getDay)
+                .containsExactly(DayOfWeek.MONDAY, DayOfWeek.TUESDAY);
     }
 
     @Test

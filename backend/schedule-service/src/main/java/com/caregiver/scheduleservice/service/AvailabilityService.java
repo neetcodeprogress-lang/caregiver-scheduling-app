@@ -50,8 +50,8 @@ public class AvailabilityService {
      * Manager can get all availabilities (so that they can create a schedule)
      * @return A list of availabilities
      */
-    public List<Availability> getAllAvailability() {
-        return availabilityRepository.findAll();
+    public List<AvailabilityResponse> getAllAvailability() {
+        return availabilityRepository.findAll().stream().map(this::mapToAvailabilityResponse).toList();
     }
 
     public List<AvailabilityResponse> getAvailabilityByKeycloakId(String kId) {
