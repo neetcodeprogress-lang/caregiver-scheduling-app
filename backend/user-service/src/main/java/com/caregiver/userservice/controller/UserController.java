@@ -1,6 +1,5 @@
 package com.caregiver.userservice.controller;
 
-import com.caregiver.userservice.dto.UserRequest;
 import com.caregiver.userservice.dto.UserResponse;
 import com.caregiver.userservice.exceptions.UserForbiddenException;
 import com.caregiver.userservice.service.UserService;
@@ -16,12 +15,6 @@ import java.util.List;
 public class UserController {
 
     private final UserService userService;
-
-    @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public void createUser(@RequestBody UserRequest userRequest) {
-        userService.createUser(userRequest);
-    }
 
     @GetMapping
     @ResponseStatus(HttpStatus.OK)

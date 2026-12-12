@@ -3,6 +3,7 @@ package com.caregiver.scheduleservice.service;
 import com.caregiver.scheduleservice.dto.ShiftRequest;
 import com.caregiver.scheduleservice.event.ShiftCreatedEvent;
 import com.caregiver.scheduleservice.exceptions.ShiftNotFoundException;
+import com.caregiver.scheduleservice.exceptions.UserNotFoundException;
 import com.caregiver.scheduleservice.model.Availability;
 import com.caregiver.scheduleservice.model.Shift;
 import com.caregiver.scheduleservice.repository.AvailabilityRepository;
@@ -136,6 +137,17 @@ class ShiftServiceTest {
 
         // Assert
         assertEquals(HttpStatus.CONFLICT, error.getStatusCode());
+    }
+
+    @Test
+    void createShift_unknownUser_throwsUserNotFound() {
+        // Arrange: user-service answers 404 for this user id
+        WebClient.Builder userServiceSays404 = WebClient.builder().exchangeFunction(request ->
+                Mono.just(ClientResponse.create(HttpStatus.NOT_FOUND).build()));
+        shiftService = new ShiftService(shiftRepository, userServiceSays404, availabilityRepository, tracer, kafkaTemplate);
+
+        // Act + Assert
+        assertThrows(UserNotFoundException.class, () -> shiftService.createShift(shiftRequest(9, 12)));
     }
 
     @Test

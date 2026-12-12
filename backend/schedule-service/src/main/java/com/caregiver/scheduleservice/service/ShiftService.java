@@ -5,6 +5,7 @@ import com.caregiver.scheduleservice.dto.ShiftResponse;
 import com.caregiver.scheduleservice.dto.UserResponse;
 import com.caregiver.scheduleservice.event.ShiftCreatedEvent;
 import com.caregiver.scheduleservice.exceptions.ShiftNotFoundException;
+import com.caregiver.scheduleservice.exceptions.UserNotFoundException;
 import com.caregiver.scheduleservice.model.Availability;
 import com.caregiver.scheduleservice.model.Shift;
 import com.caregiver.scheduleservice.repository.AvailabilityRepository;
@@ -18,6 +19,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.reactive.function.client.WebClient;
+import reactor.core.publisher.Mono;
 
 import java.time.DayOfWeek;
 import java.util.List;
@@ -40,10 +42,12 @@ public class ShiftService {
         // convert to day of the week
         DayOfWeek day = shiftRequest.getDate().getDayOfWeek();
 
-        // Check if user exists; exception handled by global exception advice
+        // Check if user exists; a 404 from user-service becomes UserNotFoundException (404 via GlobalControllerAdvice)
         UserResponse user = webclientBuilder.build().get()
                 .uri("http://user-service/api/user/{id}", shiftRequest.getUserId())
                 .retrieve()
+                .onStatus(status -> status.value() == 404, response ->
+                        Mono.error(new UserNotFoundException("User " + shiftRequest.getUserId() + " not found")))
                 .bodyToMono(UserResponse.class)
                 .block(); // webclient makes a synchronous request with this
 

@@ -10,22 +10,22 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 public class GlobalControllerAdvice {
 
     @ExceptionHandler(UserNotFoundException.class)
-    @ResponseStatus(HttpStatus.UNPROCESSABLE_CONTENT) // same as unprocessable_entity i think which is now deprecated
+    @ResponseStatus(HttpStatus.NOT_FOUND)
     String userNotFoundHandler(UserNotFoundException e) {return e.getLocalizedMessage();}
 
     @ExceptionHandler(UserForbiddenException.class)
-    @ResponseStatus(HttpStatus.UNPROCESSABLE_CONTENT) // same as unprocessable_entity i think which is now deprecated
+    @ResponseStatus(HttpStatus.FORBIDDEN)
     String userForbiddenHandler(UserForbiddenException e) {return e.getLocalizedMessage();}
 
     @ExceptionHandler(ShiftOverlapException.class)
-    @ResponseStatus(HttpStatus.UNPROCESSABLE_CONTENT) // same as unprocessable_entity i think which is now deprecated
+    @ResponseStatus(HttpStatus.CONFLICT)
     String shiftOverlapHandler(ShiftOverlapException e) {return e.getLocalizedMessage();}
 
     @ExceptionHandler(ShiftNotFoundException.class)
-    @ResponseStatus(HttpStatus.UNPROCESSABLE_CONTENT) // same as unprocessable_entity i think which is now deprecated
+    @ResponseStatus(HttpStatus.NOT_FOUND)
     String shiftNotFoundHandler(ShiftNotFoundException e) {return e.getLocalizedMessage();}
 
     @ExceptionHandler(AvailabilityNotFoundException.class)
-    @ResponseStatus(HttpStatus.UNPROCESSABLE_CONTENT) // same as unprocessable_entity i think which is now deprecated
+    @ResponseStatus(HttpStatus.NOT_FOUND)
     String availabilityNotFoundHandler(AvailabilityNotFoundException e) {return e.getLocalizedMessage();}
 }

@@ -1,6 +1,5 @@
 package com.caregiver.userservice.service;
 
-import com.caregiver.userservice.dto.UserRequest;
 import com.caregiver.userservice.dto.UserResponse;
 import com.caregiver.userservice.model.Title;
 import com.caregiver.userservice.model.User;
@@ -20,19 +19,6 @@ import java.util.List;
 public class UserService {
 
     private final UserRepository userRepo;
-
-    public void createUser(UserRequest userRequest) {
-        User user = User.builder()
-                .email(userRequest.getEmail())
-                .title(userRequest.getTitle())
-                .phoneNumber(userRequest.getPhoneNumber())
-                .build();
-
-        userRepo.save(user);
-        log.info("User {} was saved", user.getId());
-        //TODO Remove below log
-        log.info("phone number userRequest in userService: {}", userRequest.getPhoneNumber());
-    }
 
     //sync user from keycloak(create user from keycloak registration)
     @Transactional
