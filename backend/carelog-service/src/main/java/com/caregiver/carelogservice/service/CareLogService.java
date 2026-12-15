@@ -21,10 +21,12 @@ public class CareLogService {
     private final CareLogRepository careLogRepository;
     private final KafkaTemplate<String, CareLogCreatedEvent> kafkaTemplate;
 
-    public void createCareLog(CareLogRequest careLogRequest) {
+    public void createCareLog(CareLogRequest careLogRequest, String authorKeycloakId, String authorEmail) {
         CareLog careLog = CareLog.builder()
                 .category(careLogRequest.getCategory())
                 .description(careLogRequest.getDescription())
+                .authorKeycloakId(authorKeycloakId)
+                .authorEmail(authorEmail)
                 .build();
 
         careLogRepository.save(careLog);
@@ -43,6 +45,8 @@ public class CareLogService {
                 .id(carelog.getId())
                 .category(carelog.getCategory())
                 .description(carelog.getDescription())
+                .authorKeycloakId(carelog.getAuthorKeycloakId())
+                .authorEmail(carelog.getAuthorEmail())
                 .createdAt(carelog.getCreatedAt())
                 .modifiedAt(carelog.getModifiedAt())
                 .build();

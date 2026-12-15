@@ -17,8 +17,12 @@ public class CareLogController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public void createCareLog(@RequestBody CareLogRequest careLogRequest) {
-        careLogService.createCareLog(careLogRequest);
+    // The author comes from the X-User-* headers, which only the gateway sets (from the Keycloak token),
+    // so a client can't write a log under someone else's name. Email is optional in the token.
+    public void createCareLog(@RequestBody CareLogRequest careLogRequest,
+                              @RequestHeader("X-User-Id") String keycloakId,
+                              @RequestHeader(value = "X-User-Email", required = false) String email) {
+        careLogService.createCareLog(careLogRequest, keycloakId, email);
     }
 
     @GetMapping

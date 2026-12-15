@@ -40,11 +40,12 @@ class CareLogServiceTest {
                 .build();
 
         // Act
-        careLogService.createCareLog(request);
+        careLogService.createCareLog(request, "kc-caregiver-1", "caregiver@example.com");
 
-        // Assert
+        // Assert: the log records who wrote it
         verify(careLogRepository).save(CareLog.builder()
                 .category(Category.FOOD).description("Ate half a bowl of oatmeal")
+                .authorKeycloakId("kc-caregiver-1").authorEmail("caregiver@example.com")
                 .build());
         // The id is null because the fake database doesn't assign one
         verify(kafkaTemplate).send("notificationTopic", new CareLogCreatedEvent(null));
@@ -54,7 +55,8 @@ class CareLogServiceTest {
     void getAllCareLogs_returnsEveryLog() {
         // Arrange
         when(careLogRepository.findAllByOrderByCreatedAtDesc()).thenReturn(List.of(
-                CareLog.builder().id("log-2").category(Category.SLEEP).build(),
+                CareLog.builder().id("log-2").category(Category.SLEEP)
+                        .authorKeycloakId("kc-caregiver-1").authorEmail("caregiver@example.com").build(),
                 CareLog.builder().id("log-1").category(Category.FOOD).build()));
 
         // Act
@@ -64,5 +66,7 @@ class CareLogServiceTest {
         assertEquals(2, result.size());
         assertEquals("log-2", result.get(0).getId());
         assertEquals(Category.SLEEP, result.get(0).getCategory());
+        assertEquals("kc-caregiver-1", result.get(0).getAuthorKeycloakId());
+        assertEquals("caregiver@example.com", result.get(0).getAuthorEmail());
     }
 }

@@ -16,6 +16,8 @@ public class CareLogResponse {
     private String id;
     private Category category; // medication, food, sleep, restroom, etc
     private String description;
+    private String authorKeycloakId;
+    private String authorEmail;
     private Instant createdAt;
     private Instant modifiedAt;
 }

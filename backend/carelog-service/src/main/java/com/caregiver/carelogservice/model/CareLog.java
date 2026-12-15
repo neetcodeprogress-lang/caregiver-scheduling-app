@@ -25,12 +25,16 @@ public class CareLog {
     private Category category; // medication, food, sleep, restroom, etc
     private String description;
 
+    // Who wrote the log: the Keycloak user id and email from the gateway's X-User-* headers.
+    // Logs saved before this field existed have no author (null).
+    private String authorKeycloakId;
+    private String authorEmail;
+
     @CreatedDate
     private Instant createdAt;
 
     @LastModifiedDate
     private Instant modifiedAt;
 
-    //maybe later have a log that determines who wrote it, like caregiverId
-    //same for the person being taken care of, like careRecipient
+    //maybe later have a field for the person being taken care of, like careRecipient
 }

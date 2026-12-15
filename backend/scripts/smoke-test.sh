@@ -54,6 +54,8 @@ check "caregiver saves Monday 09-17"            '2..' "${C[@]}" "${J[@]}" -H "X-
 check "caregiver reads own availability"        200 "${C[@]}" -H "X-User-Id: $CKID" "$GATEWAY/api/schedule/availability/me"
 check "manager reads caregiver availability"    200 "${M[@]}" -H "X-User-Title: MANAGER" "$GATEWAY/api/schedule/availability/$CID"
 check "caregiver can't read others' availability" 403 "${C[@]}" -H "X-User-Title: CAREGIVER" "$GATEWAY/api/schedule/availability/$MID"
+check "manager lists everyone's availability"    200 "${M[@]}" "$GATEWAY/api/schedule/availability"
+check "caregiver can't list everyone's availability" 403 "${C[@]}" -H "X-User-Title: MANAGER" "$GATEWAY/api/schedule/availability"
 
 echo "Shifts"
 shift_body() { echo "{\"userId\":$CID,\"date\":\"$MONDAY\",\"start\":\"$1\",\"end\":\"$2\"}"; }
@@ -69,6 +71,9 @@ check "manager deletes the shift"               '2..' "${M[@]}" -X DELETE "$GATE
 echo "Care logs"
 check "create care log"                         '2..' "${C[@]}" "${J[@]}" -X POST "$GATEWAY/api/carelog" -d '{"category":"HYDRATION","description":"smoke test: 1 glass of water"}'
 check "list care logs"                          200 "${C[@]}" "$GATEWAY/api/carelog"
+AUTHOR=$(json 'next(l["authorKeycloakId"] for l in d if l["description"]=="smoke test: 1 glass of water")')
+[[ $AUTHOR == "$CKID" ]] && { pass=$((pass+1)); echo "  PASS  care log records its author                     $AUTHOR"; } \
+  || { fail=$((fail+1)); echo "  FAIL  care log records its author                     got $AUTHOR, want $CKID"; }
 
 echo
 echo "$pass passed, $fail failed"
