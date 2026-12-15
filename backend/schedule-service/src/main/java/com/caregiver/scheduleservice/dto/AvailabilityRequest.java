@@ -14,8 +14,7 @@ import java.time.LocalTime;
 @AllArgsConstructor
 @NoArgsConstructor
 public class AvailabilityRequest {
-    private Integer userId;
-    private String keycloakId;
+    // No user field: the user is always the caller (X-User-Id, set by the gateway)
     private DayOfWeek day;
     @JsonFormat(pattern = "HH:mm")
     private LocalTime start;

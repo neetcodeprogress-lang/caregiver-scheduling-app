@@ -94,16 +94,19 @@ export default function Shift({ localUser }) {
     }
     const user = caregivers.find((c) => c.id === parseInt(userId));
     setSelectedCaregiver(user);
+    setAvailability([]); // don't show the previous caregiver's hours while loading
 
     try {
+      // availability is stored by Keycloak id (set by the server), not by user id
       const res = await fetch(
-        `${API_URL}/api/schedule/availability/${userId}`,
+        `${API_URL}/api/schedule/availability/${user.keycloakId}`,
         {
           headers: {
             Authorization: `Bearer ${keycloak.token}`,
           },
         },
       );
+      // 404 means this caregiver hasn't saved any availability yet
       if (res.ok) setAvailability(await res.json());
     } catch (e) {
       console.error("Error fetching availability", e);

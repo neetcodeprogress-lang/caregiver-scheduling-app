@@ -58,32 +58,33 @@ class AvailabilityControllerTest {
     }
 
     @Test
-    void getUserAvailability_asManager_returnsThatUsersAvailability() throws Exception {
+    void getUserAvailability_asManager_looksUpByKeycloakId() throws Exception {
         // Arrange
-        when(availabilityService.getAvailability(7)).thenReturn(List.of(mondayAvailability()));
+        when(availabilityService.getAvailability(KEYCLOAK_ID)).thenReturn(List.of(mondayAvailability()));
 
         // Act + Assert
-        mockMvc.perform(get("/api/schedule/availability/7").header("X-User-Title", "MANAGER"))
+        mockMvc.perform(get("/api/schedule/availability/" + KEYCLOAK_ID).header("X-User-Title", "MANAGER"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].userId").value(7));
+                .andExpect(jsonPath("$[0].keycloakId").value(KEYCLOAK_ID))
+                .andExpect(jsonPath("$[0].userId").doesNotExist());
     }
 
     @Test
     void getUserAvailability_noneSaved_returns404() throws Exception {
         // Arrange
-        when(availabilityService.getAvailability(7))
-                .thenThrow(new AvailabilityNotFoundException("No availability found for user 7"));
+        when(availabilityService.getAvailability(KEYCLOAK_ID))
+                .thenThrow(new AvailabilityNotFoundException("No availability found for user " + KEYCLOAK_ID));
 
         // Act + Assert
-        mockMvc.perform(get("/api/schedule/availability/7").header("X-User-Title", "MANAGER"))
+        mockMvc.perform(get("/api/schedule/availability/" + KEYCLOAK_ID).header("X-User-Title", "MANAGER"))
                 .andExpect(status().isNotFound())
-                .andExpect(content().string("No availability found for user 7"));
+                .andExpect(content().string("No availability found for user " + KEYCLOAK_ID));
     }
 
     @Test
     void getUserAvailability_asCaregiver_isRejected() throws Exception {
         // Act + Assert
-        mockMvc.perform(get("/api/schedule/availability/7").header("X-User-Title", "CAREGIVER"))
+        mockMvc.perform(get("/api/schedule/availability/" + KEYCLOAK_ID).header("X-User-Title", "CAREGIVER"))
                 .andExpect(status().isForbidden())
                 .andExpect(content().string("Only Managers can view other users"));
     }
@@ -101,7 +102,7 @@ class AvailabilityControllerTest {
 
     private static AvailabilityResponse mondayAvailability() {
         return AvailabilityResponse.builder()
-                .id(1).userId(7).keycloakId(KEYCLOAK_ID)
+                .id(1).keycloakId(KEYCLOAK_ID)
                 .day(DayOfWeek.MONDAY).start(LocalTime.of(8, 0)).end(LocalTime.of(17, 0))
                 .build();
     }

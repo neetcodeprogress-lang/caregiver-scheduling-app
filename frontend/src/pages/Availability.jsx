@@ -70,8 +70,6 @@ export default function Availability({ localUser, token }) {
   // Save full week (batch save)
   const handleSave = async () => {
     const batchRequests = DAYS.map((day) => ({
-      userId: localUser.id, // Integer from your localUser prop
-      keycloakId: localUser.keycloakId, // String
       day: day,
       // If the user clears a field, send null so the backend deletes it
       start: schedule[day]?.start ? `${schedule[day].start}` : null,

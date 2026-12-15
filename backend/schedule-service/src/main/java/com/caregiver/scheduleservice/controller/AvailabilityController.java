@@ -51,11 +51,12 @@ public class AvailabilityController {
         return availabilityService.getAllAvailability();
     }
 
-    // Intended to be used by manager to see users availability
-    @GetMapping("/{userId}")
+    // Intended to be used by manager to see users availability.
+    // Looked up by Keycloak id because that's the one the server sets when availability is saved.
+    @GetMapping("/{keycloakId}")
     @ResponseStatus(HttpStatus.OK)
     public List<AvailabilityResponse> getUserAvailability(
-            @PathVariable Integer userId,
+            @PathVariable String keycloakId,
             @RequestHeader("X-User-Title") String title) {
 
         //check if user is manager, if not, they cannot retrieve data regarding availability
@@ -63,7 +64,7 @@ public class AvailabilityController {
             throw new UserForbiddenException("Only Managers can view other users");
         }
 
-        return availabilityService.getAvailability(userId);
+        return availabilityService.getAvailability(keycloakId);
     }
 
     //used by caregiver to see their own availability

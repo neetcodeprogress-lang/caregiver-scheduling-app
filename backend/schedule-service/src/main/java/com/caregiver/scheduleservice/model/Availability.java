@@ -18,7 +18,6 @@ public class Availability {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     private Integer id;
-    private Integer userId;
 
     @Column(nullable = false)
     private String keycloakId;
