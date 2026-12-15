@@ -41,9 +41,13 @@ public class AvailabilityController {
     }
 
 
+    // Everyone's availability, for managers building a schedule
     @GetMapping()
     @ResponseStatus(HttpStatus.OK)
-    public List<AvailabilityResponse> getAllAvailability() {
+    public List<AvailabilityResponse> getAllAvailability(@RequestHeader("X-User-Title") String title) {
+        if (!"MANAGER".equalsIgnoreCase(title)) {
+            throw new UserForbiddenException("Only Managers can view everyone's availability");
+        }
         return availabilityService.getAllAvailability();
     }
 

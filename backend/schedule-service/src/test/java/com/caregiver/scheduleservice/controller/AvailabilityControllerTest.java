@@ -13,6 +13,7 @@ import java.time.DayOfWeek;
 import java.time.LocalTime;
 import java.util.List;
 
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -33,17 +34,27 @@ class AvailabilityControllerTest {
     @MockitoBean private AvailabilityService availabilityService;
 
     @Test
-    void getAllAvailability_returnsListAsJson() throws Exception {
+    void getAllAvailability_asManager_returnsListAsJson() throws Exception {
         // Arrange
         when(availabilityService.getAllAvailability()).thenReturn(List.of(mondayAvailability()));
 
         // Act + Assert
-        mockMvc.perform(get("/api/schedule/availability"))
+        mockMvc.perform(get("/api/schedule/availability").header("X-User-Title", "MANAGER"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].keycloakId").value(KEYCLOAK_ID))
                 .andExpect(jsonPath("$[0].day").value("MONDAY"))
                 .andExpect(jsonPath("$[0].start").value("08:00"))
                 .andExpect(jsonPath("$[0].end").value("17:00"));
+    }
+
+    @Test
+    void getAllAvailability_asCaregiver_isRejected() throws Exception {
+        // Act + Assert
+        mockMvc.perform(get("/api/schedule/availability").header("X-User-Title", "CAREGIVER"))
+                .andExpect(status().isForbidden())
+                .andExpect(content().string("Only Managers can view everyone's availability"));
+
+        verifyNoInteractions(availabilityService);
     }
 
     @Test
