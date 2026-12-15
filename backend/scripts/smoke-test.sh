@@ -26,6 +26,11 @@ check() {
   if [[ $got =~ ^($want)$ ]]; then pass=$((pass+1)); printf '  PASS  %-48s %s\n' "$name" "$got"
   else fail=$((fail+1)); printf '  FAIL  %-48s got %s, want %s  %s\n' "$name" "$got" "$want" "$(head -c 200 "$BODY")"; fi
 }
+# body_is <name> <expected body>: checks the body of the last check
+body_is() {
+  if [[ $(cat "$BODY") == "$2" ]]; then pass=$((pass+1)); printf '  PASS  %-48s %s\n' "$1" "$2"
+  else fail=$((fail+1)); printf '  FAIL  %-48s got "%s", want "%s"\n' "$1" "$(head -c 200 "$BODY")" "$2"; fi
+}
 json() { python3 -c "import sys,json;d=json.load(open('$BODY'));print($1)"; }
 
 MT=$(token manager1)   || { echo "Cannot get token for manager1"; exit 1; }
@@ -39,7 +44,7 @@ check "bad token is rejected"                   401 -H "Authorization: Bearer no
 
 echo "User service"
 check "manager profile (JIT sync)"              200 "${M[@]}" "$GATEWAY/api/user/profile"
-MID=$(json 'd["id"]'); MTITLE=$(json 'd["title"]')
+MKID=$(json 'd["keycloakId"]'); MTITLE=$(json 'd["title"]')
 check "caregiver profile (JIT sync)"            200 "${C[@]}" "$GATEWAY/api/user/profile"
 CID=$(json 'd["id"]'); CKID=$(json 'd["keycloakId"]'); CTITLE=$(json 'd["title"]')
 [[ $MTITLE == MANAGER && $CTITLE == CAREGIVER ]] && { pass=$((pass+1)); echo "  PASS  titles come from the token                     $MTITLE / $CTITLE"; } \
@@ -50,10 +55,10 @@ check "unknown user id"                         404 "${M[@]}" "$GATEWAY/api/user
 
 echo "Availability"
 check "caregiver saves Monday 09-17"            '2..' "${C[@]}" "${J[@]}" -H "X-User-Id: $CKID" -X POST "$GATEWAY/api/schedule/availability/batch" \
-  -d "[{\"userId\":$CID,\"keycloakId\":\"$CKID\",\"day\":\"MONDAY\",\"start\":\"09:00\",\"end\":\"17:00\"}]"
+  -d '[{"day":"MONDAY","start":"09:00","end":"17:00"}]'
 check "caregiver reads own availability"        200 "${C[@]}" -H "X-User-Id: $CKID" "$GATEWAY/api/schedule/availability/me"
-check "manager reads caregiver availability"    200 "${M[@]}" -H "X-User-Title: MANAGER" "$GATEWAY/api/schedule/availability/$CID"
-check "caregiver can't read others' availability" 403 "${C[@]}" -H "X-User-Title: CAREGIVER" "$GATEWAY/api/schedule/availability/$MID"
+check "manager reads caregiver availability"    200 "${M[@]}" "$GATEWAY/api/schedule/availability/$CKID"
+check "caregiver can't read others' availability" 403 "${C[@]}" "$GATEWAY/api/schedule/availability/$MKID"
 check "manager lists everyone's availability"    200 "${M[@]}" "$GATEWAY/api/schedule/availability"
 check "caregiver can't list everyone's availability" 403 "${C[@]}" -H "X-User-Title: MANAGER" "$GATEWAY/api/schedule/availability"
 
@@ -61,7 +66,9 @@ echo "Shifts"
 shift_body() { echo "{\"userId\":$CID,\"date\":\"$MONDAY\",\"start\":\"$1\",\"end\":\"$2\"}"; }
 check "manager creates shift in availability"   '2..' "${M[@]}" "${J[@]}" -H "X-User-Title: MANAGER" -X POST "$GATEWAY/api/schedule/shift" -d "$(shift_body 10:00 12:00)"
 check "shift outside availability is rejected"  400 "${M[@]}" "${J[@]}" -H "X-User-Title: MANAGER" -X POST "$GATEWAY/api/schedule/shift" -d "$(shift_body 18:00 20:00)"
+body_is "  ...and says why"                             "Shift time is outside caregiver availability"
 check "overlapping shift is rejected"           409 "${M[@]}" "${J[@]}" -H "X-User-Title: MANAGER" -X POST "$GATEWAY/api/schedule/shift" -d "$(shift_body 11:00 13:00)"
+body_is "  ...and says why"                             "Shift overlaps with an existing scheduled shift"
 check "caregiver can't create shifts"           403 "${C[@]}" "${J[@]}" -H "X-User-Title: CAREGIVER" -X POST "$GATEWAY/api/schedule/shift" -d "$(shift_body 14:00 15:00)"
 check "caregiver sees own shifts"               200 "${C[@]}" -H "X-User-Id: $CKID" "$GATEWAY/api/schedule/shift/me"
 SID=$(json '[s["id"] for s in d if s["date"]=="'"$MONDAY"'"][-1] if d else ""')
