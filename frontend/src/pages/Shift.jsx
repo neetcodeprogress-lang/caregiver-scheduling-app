@@ -137,16 +137,18 @@ export default function Shift({ localUser }) {
         setNewShift({ date: "", start: "", end: "" }); // Reset form
         fetchAllShifts();
       } else {
-        const errData = await res.json();
+        // the schedule service sends the reason as plain text (e.g. "Shift overlaps with an existing scheduled shift")
+        const reason = await res.text();
         setMessage({
           type: "danger",
-          text: errData.message || "Conflict or invalid availability.",
+          text: reason || `Could not create the shift (error ${res.status}).`,
         });
       }
     } catch (e) {
+      console.error("Error creating shift", e);
       setMessage({
         type: "danger",
-        text: "Server error. Check if shift overlaps.",
+        text: "Could not reach the server. Try again.",
       });
     }
   };
