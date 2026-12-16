@@ -16,6 +16,7 @@ The React frontend lives in the separate [`caregiver-ui`](https://github.com/nee
 | `schedule-service` | Availability and shifts (`/api/schedule/availability`, `/api/schedule/shift`) | MySQL `mysql-schedule` |
 | `carelog-service` | Care logs (`/api/carelog`) | MongoDB `mongo-carelog` |
 | `notification-service` | Consumes Kafka events and emails caregivers about new shifts (SMTP) | — |
+| `ai-service` | Suggestions from Claude, based on the last 30 days of care logs (`POST /api/ai/carelog-suggestions`) | — (reads carelog-service) |
 
 Supporting containers: Keycloak (+ its own MySQL), Kafka (KRaft), Mailpit, Zipkin, Prometheus, Grafana.
 
@@ -40,7 +41,8 @@ KEYCLOAK_SECRET=<any long random string>
 `KEYCLOAK_SECRET` becomes the `spring-cloud-client` secret when Keycloak imports the realm. Generate one with `openssl rand -hex 32`.
 Without any `MAIL_*` values, shift emails go to Mailpit (http://localhost:8025). For real email, add your
 provider's SMTP settings (`MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_SMTP_AUTH=true`,
-`MAIL_STARTTLS=true`, `MAIL_FROM`); see `.env.example`. `scripts/deploy.sh` copies `.env` to the homelab too.
+`MAIL_STARTTLS=true`, `MAIL_FROM`); see `.env.example`. For AI suggestions, add `ANTHROPIC_API_KEY` (from the
+Claude Console); only the `ai-service` container gets it. `scripts/deploy.sh` copies `.env` to the homelab too.
 
 ### 2. Build the service images
 
@@ -48,7 +50,7 @@ provider's SMTP settings (`MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSW
 ./mvnw compile jib:dockerBuild
 ```
 
-Jib builds all six services straight into your local Docker as `neetcodeprogress/<service>:latest`.
+Jib builds all seven services straight into your local Docker as `neetcodeprogress/<service>:latest`.
 No Dockerfiles or registry needed. Re-run this after changing backend code.
 
 ### 3. Start the stack
@@ -58,13 +60,13 @@ docker compose up -d
 ```
 
 The first start pulls ~3 GB of images. Keycloak takes 1-2 minutes to become healthy and the gateway
-waits for it. Check that the four business services registered with Eureka:
+waits for it. Check that the five business services registered with Eureka:
 
 ```
 curl -s -H 'Accept: application/json' http://localhost:8761/eureka/apps | grep -o '"app":"[A-Z-]*"' | sort -u
 ```
 
-You should see `CARELOG-SERVICE`, `NOTIFICATION-SERVICE`, `SCHEDULE-SERVICE` and `USER-SERVICE`.
+You should see `AI-SERVICE`, `CARELOG-SERVICE`, `NOTIFICATION-SERVICE`, `SCHEDULE-SERVICE` and `USER-SERVICE`.
 
 ### 4. Start the frontend
 
@@ -87,6 +89,8 @@ scripts/smoke-test.sh
 It logs in as both test users and exercises every route through the gateway: users, availability,
 shift rules (outside availability → 400, overlap → 409) and care logs. All checks should pass.
 To test another host: `GATEWAY=http://host:8181 KEYCLOAK=http://host:8080 scripts/smoke-test.sh`.
+It only checks that the AI route works; `AI=1 scripts/smoke-test.sh` also asks Claude for suggestions
+(a real API call that costs a few cents, and needs `ANTHROPIC_API_KEY` in `.env`).
 
 ## Test users
 

@@ -6,6 +6,7 @@ import com.caregiver.carelogservice.service.CareLogService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -25,9 +26,16 @@ public class CareLogController {
         careLogService.createCareLog(careLogRequest, keycloakId, email);
     }
 
+    // Every log, newest first. With ?days=N, only logs from the last N days (1 to 365).
     @GetMapping
     @ResponseStatus(HttpStatus.OK)
-    public List<CareLogResponse> getAllCareLogs() {
-        return careLogService.getAllCareLogs();
+    public List<CareLogResponse> getAllCareLogs(@RequestParam(required = false) Integer days) {
+        if (days == null) {
+            return careLogService.getAllCareLogs();
+        }
+        if (days < 1 || days > 365) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "days must be between 1 and 365");
+        }
+        return careLogService.getCareLogsFromLastDays(days);
     }
 }

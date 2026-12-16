@@ -8,14 +8,19 @@ import com.caregiver.carelogservice.model.Category;
 import com.caregiver.carelogservice.repository.CareLogRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.kafka.core.KafkaTemplate;
 
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -68,5 +73,25 @@ class CareLogServiceTest {
         assertEquals(Category.SLEEP, result.get(0).getCategory());
         assertEquals("kc-caregiver-1", result.get(0).getAuthorKeycloakId());
         assertEquals("caregiver@example.com", result.get(0).getAuthorEmail());
+    }
+
+    @Test
+    void getCareLogsFromLastDays_onlyAsksForLogsNewerThanTheCutoff() {
+        // Arrange
+        when(careLogRepository.findByCreatedAtAfterOrderByCreatedAtDesc(any())).thenReturn(List.of(
+                CareLog.builder().id("log-3").category(Category.FOOD).build()));
+        Instant before = Instant.now();
+
+        // Act
+        List<CareLogResponse> result = careLogService.getCareLogsFromLastDays(30);
+
+        // Assert: the cutoff is 30 days before "now"
+        ArgumentCaptor<Instant> cutoff = ArgumentCaptor.forClass(Instant.class);
+        verify(careLogRepository).findByCreatedAtAfterOrderByCreatedAtDesc(cutoff.capture());
+        Instant expected = before.minus(30, ChronoUnit.DAYS);
+        assertTrue(!cutoff.getValue().isBefore(expected) && cutoff.getValue().isBefore(expected.plusSeconds(5)),
+                "cutoff should be about 30 days ago, was " + cutoff.getValue());
+        assertEquals(1, result.size());
+        assertEquals("log-3", result.get(0).getId());
     }
 }

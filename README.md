@@ -12,6 +12,9 @@ flowchart LR
     GW --> US[user-service<br/>MySQL]
     GW --> SS[schedule-service<br/>MySQL]
     GW --> CS[carelog-service<br/>MongoDB]
+    GW --> AI[ai-service]
+    AI -->|last 30 days of logs| CS
+    AI -->|suggestions| CL[Claude API]
     SS -->|checks user exists| US
     SS -->|shift events| K[(Kafka)]
     CS -->|carelog events| K
@@ -24,10 +27,11 @@ flowchart LR
 - **user-service:** user profiles, created on first login from the Keycloak token.
 - **schedule-service:** caregiver availability and shifts. A shift has to fall inside the caregiver's availability and can't overlap another shift. Creating one publishes a Kafka event.
 - **carelog-service:** care log entries (category + description), newest first.
+- **ai-service:** asks Claude (Anthropic's API) for suggestions. It reads everyone's care logs from the last 30 days from carelog-service and returns 3 to 5 ideas to try (meals, habits, routines), as structured JSON the page shows as cards.
 - **notification-service:** consumes Kafka events and emails the caregiver the date and time when they're scheduled. Locally the emails go to Mailpit, a fake mail server with a web inbox.
 - **Observability:** Zipkin for distributed tracing, Prometheus + Grafana for metrics.
 
-There are two roles. **Managers** see every caregiver's availability and create shifts. **Caregivers** set their availability, see their own shifts and write care logs.
+There are two roles. **Managers** see every caregiver's availability and create shifts. **Caregivers** set their availability, see their own shifts and write care logs. Anyone logged in can ask Claude for suggestions on the care log page.
 
 ## Running it locally
 
@@ -45,7 +49,7 @@ npm install
 npm run dev                       # http://localhost:3001
 ```
 
-Shift emails show up in Mailpit at http://localhost:8025. To send real email, put your provider's SMTP settings in `backend/.env` (see `backend/.env.example`).
+Shift emails show up in Mailpit at http://localhost:8025. To send real email, put your provider's SMTP settings in `backend/.env` (see `backend/.env.example`). For AI suggestions, put an Anthropic API key in `backend/.env` as `ANTHROPIC_API_KEY`; without it the rest of the app works and the suggestion button says it isn't set up.
 
 Test logins: `manager1` / `password` and `caregiver1` / `password`. The passwords in the compose files and the realm are local dev defaults only. Real keys go in `.env`, which is git-ignored.
 

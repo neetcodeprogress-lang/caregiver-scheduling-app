@@ -11,6 +11,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 @Service
@@ -37,6 +39,13 @@ public class CareLogService {
     //sorted by most recent create date: findAllByOrderByCreatedAtDesc
     public List<CareLogResponse> getAllCareLogs() {
         List<CareLog> careLogs = careLogRepository.findAllByOrderByCreatedAtDesc();
+        return careLogs.stream().map(this::mapToCareLogResponse).toList();
+    }
+
+    // Logs from the last `days` days, newest first. ai-service uses this so it never pulls the whole history.
+    public List<CareLogResponse> getCareLogsFromLastDays(int days) {
+        Instant cutoff = Instant.now().minus(days, ChronoUnit.DAYS);
+        List<CareLog> careLogs = careLogRepository.findByCreatedAtAfterOrderByCreatedAtDesc(cutoff);
         return careLogs.stream().map(this::mapToCareLogResponse).toList();
     }
 

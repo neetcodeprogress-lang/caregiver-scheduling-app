@@ -3,6 +3,7 @@
 # Usage: scripts/smoke-test.sh            (local stack)
 #        GATEWAY=http://homelab:8181 KEYCLOAK=http://homelab:8080 scripts/smoke-test.sh
 #        MAILPIT= scripts/smoke-test.sh    (skip the email check, e.g. when real SMTP is set up)
+#        AI=1 scripts/smoke-test.sh        (also ask Claude for suggestions; costs a few cents)
 # Needs the test users from realms/caregiver-parent-realm.json (manager1 / caregiver1).
 set -uo pipefail
 
@@ -105,6 +106,24 @@ check "list care logs"                          200 "${C[@]}" "$GATEWAY/api/care
 AUTHOR=$(json 'next(l["authorKeycloakId"] for l in d if l["description"]=="smoke test: 1 glass of water")')
 [[ $AUTHOR == "$CKID" ]] && { pass=$((pass+1)); echo "  PASS  care log records its author                     $AUTHOR"; } \
   || { fail=$((fail+1)); echo "  FAIL  care log records its author                     got $AUTHOR, want $CKID"; }
+check "list care logs from the last 30 days"    200 "${C[@]}" "$GATEWAY/api/carelog?days=30"
+RECENT=$(json 'any(l["description"]=="smoke test: 1 glass of water" for l in d)')
+[[ $RECENT == True ]] && { pass=$((pass+1)); echo "  PASS  the new log is in the last 30 days              $RECENT"; } \
+  || { fail=$((fail+1)); echo "  FAIL  the new log is in the last 30 days              got $RECENT"; }
+check "days out of range is rejected"           400 "${C[@]}" "$GATEWAY/api/carelog?days=0"
+
+echo "AI"
+# Free check: the gateway routes /api/ai to ai-service, which only accepts POST
+check "suggestions are POST only (route works)" 405 "${C[@]}" "$GATEWAY/api/ai/carelog-suggestions"
+if [[ -n ${AI:-} ]]; then
+  # Calls Claude for real (costs a few cents): AI=1 scripts/smoke-test.sh
+  check "caregiver gets care log suggestions"   200 "${C[@]}" -X POST --max-time 120 "$GATEWAY/api/ai/carelog-suggestions"
+  COUNT=$(json 'len(d["suggestions"])')
+  [[ $COUNT -gt 0 ]] && { pass=$((pass+1)); echo "  PASS  Claude made suggestions                         $COUNT"; } \
+    || { fail=$((fail+1)); echo "  FAIL  Claude made suggestions                         got $COUNT"; }
+else
+  echo "  SKIP  Claude call (costs money; run with AI=1)"
+fi
 
 echo
 echo "$pass passed, $fail failed"

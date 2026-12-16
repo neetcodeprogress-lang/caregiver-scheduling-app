@@ -234,6 +234,21 @@ services:
         condition: service_started
     pull_policy: never
 
+  ## AI: suggestions from Claude. Only this container gets the Anthropic key (from .env, never committed)
+  ai-service:
+    container_name: ai-service
+    image: neetcodeprogress/ai-service:latest
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    restart: on-failure
+    depends_on:
+      discovery-server:
+        condition: service_healthy
+      zipkin:
+        condition: service_started
+    pull_policy: never
+
   ## Mailpit: fake mail server for local dev. Catches every email; inbox at http://localhost:8025
   mailpit:
     container_name: mailpit
