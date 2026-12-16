@@ -16,7 +16,6 @@ import java.time.LocalTime;
 public class AvailabilityResponse {
 
     private Integer id;
-    private Integer userId;
     private String keycloakId;
     private DayOfWeek day;
     @JsonFormat(pattern = "HH:mm")

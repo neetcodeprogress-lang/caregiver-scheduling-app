@@ -163,7 +163,7 @@ class ShiftServiceTest {
 
     private void caregiverIsAvailable(int startHour, int endHour) {
         Availability availability = Availability.builder()
-                .userId(USER_ID).keycloakId(KEYCLOAK_ID).day(DayOfWeek.MONDAY)
+                .keycloakId(KEYCLOAK_ID).day(DayOfWeek.MONDAY)
                 .start(LocalTime.of(startHour, 0)).end(LocalTime.of(endHour, 0))
                 .build();
         when(availabilityRepository.findByKeycloakIdAndDay(KEYCLOAK_ID, DayOfWeek.MONDAY)).thenReturn(Optional.of(availability));

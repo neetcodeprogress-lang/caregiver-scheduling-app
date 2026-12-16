@@ -7,15 +7,18 @@ import com.caregiver.scheduleservice.service.ShiftService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -64,6 +67,44 @@ class ShiftControllerTest {
         mockMvc.perform(asyncDispatch(started))
                 .andExpect(status().isCreated())
                 .andExpect(content().string("Shift created successfully"));
+    }
+
+    @Test
+    void createShift_overlapping_returns409WithTheReason() throws Exception {
+        // Arrange
+        when(shiftService.createShift(any())).thenThrow(
+                new ResponseStatusException(HttpStatus.CONFLICT, "Shift overlaps with an existing scheduled shift"));
+
+        // Act
+        MvcResult started = mockMvc.perform(post("/api/schedule/shift")
+                        .header("X-User-Title", "MANAGER")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(SHIFT_JSON))
+                .andReturn();
+
+        // Assert: plain text like the other errors, so the Shift page can show it
+        mockMvc.perform(asyncDispatch(started))
+                .andExpect(status().isConflict())
+                .andExpect(content().string("Shift overlaps with an existing scheduled shift"));
+    }
+
+    @Test
+    void createShift_outsideAvailability_returns400WithTheReason() throws Exception {
+        // Arrange
+        when(shiftService.createShift(any())).thenThrow(
+                new ResponseStatusException(HttpStatus.BAD_REQUEST, "Shift time is outside caregiver availability"));
+
+        // Act
+        MvcResult started = mockMvc.perform(post("/api/schedule/shift")
+                        .header("X-User-Title", "MANAGER")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(SHIFT_JSON))
+                .andReturn();
+
+        // Assert
+        mockMvc.perform(asyncDispatch(started))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().string("Shift time is outside caregiver availability"));
     }
 
     @Test

@@ -37,7 +37,6 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class AvailabilityServiceTest {
 
-    private static final int USER_ID = 7;
     private static final String KEYCLOAK_ID = "kc-caregiver-1";
 
     @Mock private AvailabilityRepository availabilityRepository;
@@ -49,10 +48,10 @@ class AvailabilityServiceTest {
     @Test
     void getAvailability_userHasNone_throwsNotFound() {
         // Arrange
-        when(availabilityRepository.findAllByUserId(USER_ID)).thenReturn(List.of());
+        when(availabilityRepository.findByKeycloakId(KEYCLOAK_ID)).thenReturn(List.of());
 
         // Act + Assert
-        assertThrows(AvailabilityNotFoundException.class, () -> availabilityService.getAvailability(USER_ID));
+        assertThrows(AvailabilityNotFoundException.class, () -> availabilityService.getAvailability(KEYCLOAK_ID));
     }
 
     @Test
@@ -94,7 +93,7 @@ class AvailabilityServiceTest {
         when(availabilityRepository.findByKeycloakIdAndDay(KEYCLOAK_ID, DayOfWeek.MONDAY)).thenReturn(Optional.empty());
         when(availabilityRepository.findByKeycloakIdAndDay(KEYCLOAK_ID, DayOfWeek.TUESDAY)).thenReturn(Optional.of(oldTuesday));
 
-        AvailabilityRequest clearedTuesday = AvailabilityRequest.builder().userId(USER_ID).day(DayOfWeek.TUESDAY).build();
+        AvailabilityRequest clearedTuesday = AvailabilityRequest.builder().day(DayOfWeek.TUESDAY).build();
 
         // Act
         availabilityService.saveFullWeek(List.of(request(DayOfWeek.MONDAY, 8, 17), clearedTuesday), KEYCLOAK_ID);
@@ -112,14 +111,14 @@ class AvailabilityServiceTest {
 
     private static Availability availability(DayOfWeek day, int startHour, int endHour) {
         return Availability.builder()
-                .id(1).userId(USER_ID).keycloakId(KEYCLOAK_ID).day(day)
+                .id(1).keycloakId(KEYCLOAK_ID).day(day)
                 .start(LocalTime.of(startHour, 0)).end(LocalTime.of(endHour, 0))
                 .build();
     }
 
     private static AvailabilityRequest request(DayOfWeek day, int startHour, int endHour) {
         return AvailabilityRequest.builder()
-                .userId(USER_ID).day(day)
+                .day(day)
                 .start(LocalTime.of(startHour, 0)).end(LocalTime.of(endHour, 0))
                 .build();
     }
