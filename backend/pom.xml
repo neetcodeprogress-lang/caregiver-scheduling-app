@@ -35,6 +35,7 @@
 		<module>notification-service</module>
 		<module>discovery-server</module>
 		<module>api-gateway</module>
+		<module>ai-service</module>
 	</modules>
 
 	<properties>

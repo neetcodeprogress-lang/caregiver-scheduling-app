@@ -10,6 +10,7 @@ user-service/target/classes/application.properties
 /mysql-scheduling
 /mysql-user
 /notification-service/target
+/ai-service/target
 /discovery-server/target
 /mysql-schedule-backup
 /mysql-schedule

@@ -72,6 +72,10 @@ services:
     <<: *app
     image: localhost:5000/caregiver/notification-service:${IMAGE_TAG:-latest}
 
+  ai-service:
+    <<: *app
+    image: localhost:5000/caregiver/ai-service:${IMAGE_TAG:-latest}
+
   caregiver-ui:
     <<: *app
     image: localhost:5000/caregiver/caregiver-ui:${IMAGE_TAG:-latest}

@@ -3,6 +3,7 @@ package com.caregiver.carelogservice.controller;
 import com.caregiver.carelogservice.repository.CareLogRepository;
 import com.caregiver.carelogservice.service.CareLogService;
 import com.caregiver.carelogservice.dto.CareLogRequest;
+import com.caregiver.carelogservice.dto.CareLogResponse;
 import com.caregiver.carelogservice.model.Category;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,10 +12,17 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.util.List;
+
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
@@ -52,6 +60,39 @@ class CareLogControllerTest {
         verify(careLogService).createCareLog(
                 CareLogRequest.builder().category(Category.FOOD).description("Ate half a bowl of oatmeal").build(),
                 "kc-caregiver-1", "caregiver@example.com");
+    }
+
+    @Test
+    void getCareLogs_withoutDays_returnsEveryLog() throws Exception {
+        mockMvc.perform(get("/api/carelog"))
+                .andExpect(status().isOk());
+
+        verify(careLogService).getAllCareLogs();
+        verify(careLogService, never()).getCareLogsFromLastDays(anyInt());
+    }
+
+    @Test
+    void getCareLogs_withDays_returnsOnlyRecentLogs() throws Exception {
+        // Arrange
+        when(careLogService.getCareLogsFromLastDays(30)).thenReturn(List.of(
+                CareLogResponse.builder().id("log-1").category(Category.FOOD).description("Toast").build()));
+
+        // Act + Assert
+        mockMvc.perform(get("/api/carelog").param("days", "30"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value("log-1"));
+
+        verify(careLogService, never()).getAllCareLogs();
+    }
+
+    @Test
+    void getCareLogs_withDaysOutOfRange_isRejected() throws Exception {
+        mockMvc.perform(get("/api/carelog").param("days", "0"))
+                .andExpect(status().isBadRequest());
+        mockMvc.perform(get("/api/carelog").param("days", "366"))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(careLogService);
     }
 
     @Test
