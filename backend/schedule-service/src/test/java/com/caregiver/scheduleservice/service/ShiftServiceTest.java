@@ -50,7 +50,7 @@ class ShiftServiceTest {
     private static final LocalDate A_MONDAY = LocalDate.of(2026, 12, 7);
     private static final int USER_ID = 7;
     private static final String KEYCLOAK_ID = "kc-caregiver-1";
-    private static final String PHONE = "+15550001111";
+    private static final String EMAIL = "cg@example.com";
 
     @Mock private ShiftRepository shiftRepository;
     @Mock private AvailabilityRepository availabilityRepository;
@@ -83,7 +83,8 @@ class ShiftServiceTest {
         assertEquals(LocalTime.of(12, 0), saved.getEnd());
 
         // The shift id is null because the fake database doesn't assign one
-        verify(kafkaTemplate).send("notificationTopic", new ShiftCreatedEvent(null, PHONE));
+        verify(kafkaTemplate).send("notificationTopic", new ShiftCreatedEvent(
+                null, EMAIL, A_MONDAY, LocalTime.of(9, 0), LocalTime.of(12, 0)));
     }
 
     @Test

@@ -23,7 +23,7 @@ public class User {
     @Enumerated(EnumType.STRING)
     private Title title;
 
-    //if user provides this, they receive sms notifications via Twilio
+    // not used for notifications any more (those are emailed); kept from the Keycloak phone-number attribute
     private String phoneNumber;
 
 
