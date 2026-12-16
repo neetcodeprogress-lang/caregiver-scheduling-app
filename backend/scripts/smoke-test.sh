@@ -2,6 +2,7 @@
 # End-to-end smoke test through the API gateway.
 # Usage: scripts/smoke-test.sh            (local stack)
 #        GATEWAY=http://homelab:8181 KEYCLOAK=http://homelab:8080 scripts/smoke-test.sh
+#        MAILPIT= scripts/smoke-test.sh    (skip the email check, e.g. when real SMTP is set up)
 # Needs the test users from realms/caregiver-parent-realm.json (manager1 / caregiver1).
 set -uo pipefail
 
@@ -10,6 +11,7 @@ KEYCLOAK=${KEYCLOAK:-http://localhost:8080}
 REALM=${REALM:-caregiver-parent}
 CLIENT=${CLIENT:-caregiver-ui-client}
 PASSWORD=${PASSWORD:-password}
+MAILPIT=${MAILPIT-http://localhost:8025}
 
 pass=0; fail=0
 BODY=$(mktemp); trap 'rm -f "$BODY"' EXIT
@@ -62,6 +64,10 @@ check "caregiver can't read others' availability" 403 "${C[@]}" "$GATEWAY/api/sc
 check "manager lists everyone's availability"    200 "${M[@]}" "$GATEWAY/api/schedule/availability"
 check "caregiver can't list everyone's availability" 403 "${C[@]}" -H "X-User-Title: MANAGER" "$GATEWAY/api/schedule/availability"
 
+# Newest email in Mailpit before the shift is created, so the check below only looks at new ones
+newest_email() { curl -s "$MAILPIT/api/v1/messages?limit=1" | python3 -c 'import sys,json;m=json.load(sys.stdin)["messages"];print(m[0]["ID"] if m else "")'; }
+[[ -n $MAILPIT ]] && BEFORE_EMAIL=$(newest_email)
+
 echo "Shifts"
 shift_body() { echo "{\"userId\":$CID,\"date\":\"$MONDAY\",\"start\":\"$1\",\"end\":\"$2\"}"; }
 check "manager creates shift in availability"   '2..' "${M[@]}" "${J[@]}" -H "X-User-Title: MANAGER" -X POST "$GATEWAY/api/schedule/shift" -d "$(shift_body 10:00 12:00)"
@@ -74,6 +80,24 @@ check "caregiver sees own shifts"               200 "${C[@]}" -H "X-User-Id: $CK
 SID=$(json '[s["id"] for s in d if s["date"]=="'"$MONDAY"'"][-1] if d else ""')
 check "manager lists all shifts"                200 "${M[@]}" "$GATEWAY/api/schedule/shift"
 check "manager deletes the shift"               '2..' "${M[@]}" -X DELETE "$GATEWAY/api/schedule/shift/${SID:-0}"
+
+if [[ -n $MAILPIT ]]; then
+  echo "Email"
+  # The shift email goes schedule-service -> Kafka -> notification-service -> SMTP, so give it a few seconds
+  want_subject="New shift on $(date -d "$MONDAY" '+%A, %B %-d, %Y')"
+  got_subject=""
+  for _ in $(seq 15); do
+    got_subject=$(curl -s "$MAILPIT/api/v1/messages?limit=10" | BEFORE="$BEFORE_EMAIL" python3 -c '
+import sys, json, os
+for m in json.load(sys.stdin)["messages"]:
+    if m["ID"] == os.environ["BEFORE"]: break
+    if any(t["Address"] == "caregiver1@example.com" for t in m["To"]): print(m["Subject"]); break')
+    [[ -n $got_subject ]] && break
+    sleep 1
+  done
+  if [[ $got_subject == "$want_subject" ]]; then pass=$((pass+1)); printf '  PASS  %-48s %s\n' "caregiver is emailed about the new shift" "$got_subject"
+  else fail=$((fail+1)); printf '  FAIL  %-48s got "%s", want "%s"\n' "caregiver is emailed about the new shift" "$got_subject" "$want_subject"; fi
+fi
 
 echo "Care logs"
 check "create care log"                         '2..' "${C[@]}" "${J[@]}" -X POST "$GATEWAY/api/carelog" -d '{"category":"HYDRATION","description":"smoke test: 1 glass of water"}'

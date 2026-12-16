@@ -234,17 +234,32 @@ services:
         condition: service_started
     pull_policy: never
 
+  ## Mailpit: fake mail server for local dev. Catches every email; inbox at http://localhost:8025
+  mailpit:
+    container_name: mailpit
+    image: axllent/mailpit:v1.35.1
+    ports:
+      - "8025:8025"
+      - "1025:1025"
+
   ## Notification
   notification-service:
     container_name: notification-service
     image: neetcodeprogress/notification-service:latest
     environment:
       SPRING_PROFILES_ACTIVE: docker
-      TWILIO_ACCOUNT_SID: ${TWILIO_ACCOUNT_SID}
-      TWILIO_AUTH_TOKEN: ${TWILIO_AUTH_TOKEN}
-      TWILIO_PHONE_NUMBER: ${TWILIO_PHONE_NUMBER} # This is the Number we are sending from
+      # Email goes to Mailpit unless .env sets a real SMTP server (see .env.example)
+      MAIL_HOST: ${MAIL_HOST:-mailpit}
+      MAIL_PORT: ${MAIL_PORT:-1025}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_SMTP_AUTH: ${MAIL_SMTP_AUTH:-false}
+      MAIL_STARTTLS: ${MAIL_STARTTLS:-false}
+      MAIL_FROM: ${MAIL_FROM:-caregiver-app@localhost}
     restart: on-failure
     depends_on:
+      mailpit:
+        condition: service_started
       broker:
         condition: service_healthy
       discovery-server:

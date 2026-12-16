@@ -15,7 +15,7 @@ flowchart LR
     SS -->|checks user exists| US
     SS -->|shift events| K[(Kafka)]
     CS -->|carelog events| K
-    K --> NS[notification-service<br/>Twilio SMS]
+    K --> NS[notification-service<br/>email]
     EU[Eureka<br/>discovery-server] -.-> GW
 ```
 
@@ -24,7 +24,7 @@ flowchart LR
 - **user-service:** user profiles, created on first login from the Keycloak token.
 - **schedule-service:** caregiver availability and shifts. A shift has to fall inside the caregiver's availability and can't overlap another shift. Creating one publishes a Kafka event.
 - **carelog-service:** care log entries (category + description), newest first.
-- **notification-service:** consumes Kafka events and texts the caregiver when they're scheduled.
+- **notification-service:** consumes Kafka events and emails the caregiver the date and time when they're scheduled. Locally the emails go to Mailpit, a fake mail server with a web inbox.
 - **Observability:** Zipkin for distributed tracing, Prometheus + Grafana for metrics.
 
 There are two roles. **Managers** see every caregiver's availability and create shifts. **Caregivers** set their availability, see their own shifts and write care logs.
@@ -44,6 +44,8 @@ cp .env.example .env
 npm install
 npm run dev                       # http://localhost:3001
 ```
+
+Shift emails show up in Mailpit at http://localhost:8025. To send real email, put your provider's SMTP settings in `backend/.env` (see `backend/.env.example`).
 
 Test logins: `manager1` / `password` and `caregiver1` / `password`. The passwords in the compose files and the realm are local dev defaults only. Real keys go in `.env`, which is git-ignored.
 

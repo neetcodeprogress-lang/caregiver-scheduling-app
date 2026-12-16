@@ -87,7 +87,8 @@ public class ShiftService {
                 .end(shiftRequest.getEnd())
                 .build();
         shiftRepository.save(shift);
-        kafkaTemplate.send("notificationTopic", new ShiftCreatedEvent(shift.getId(), user.getPhoneNumber()));
+        kafkaTemplate.send("notificationTopic", new ShiftCreatedEvent(
+                shift.getId(), user.getEmail(), shift.getDate(), shift.getStart(), shift.getEnd()));
         log.info("Shift {} was saved", shift.getId());
         return "Shift created successfully";
     }

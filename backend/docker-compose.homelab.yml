@@ -36,6 +36,11 @@ services:
     ports: !override
       - "127.0.0.1:3308:3306"
 
+  mailpit:
+    ports: !override
+      - "127.0.0.1:8025:8025"
+      - "127.0.0.1:1025:1025"
+
   discovery-server:
     <<: *app
     image: localhost:5000/caregiver/discovery-server:${IMAGE_TAG:-latest}

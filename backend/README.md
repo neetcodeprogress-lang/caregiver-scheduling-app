@@ -15,9 +15,9 @@ The React frontend lives in the separate [`caregiver-ui`](https://github.com/nee
 | `user-service` | User profiles, synced from Keycloak on first login (`/api/user`) | MySQL `mysql-user` |
 | `schedule-service` | Availability and shifts (`/api/schedule/availability`, `/api/schedule/shift`) | MySQL `mysql-schedule` |
 | `carelog-service` | Care logs (`/api/carelog`) | MongoDB `mongo-carelog` |
-| `notification-service` | Consumes Kafka events and sends SMS via Twilio (to be replaced by email) | — |
+| `notification-service` | Consumes Kafka events and emails caregivers about new shifts (SMTP) | — |
 
-Supporting containers: Keycloak (+ its own MySQL), Kafka (KRaft), Zipkin, Prometheus, Grafana.
+Supporting containers: Keycloak (+ its own MySQL), Kafka (KRaft), Mailpit, Zipkin, Prometheus, Grafana.
 
 ## Prerequisites
 
@@ -35,13 +35,12 @@ In `caregiver-parent/`, create a `.env` file (it is git-ignored):
 
 ```
 KEYCLOAK_SECRET=<any long random string>
-TWILIO_ACCOUNT_SID=dummy
-TWILIO_AUTH_TOKEN=dummy
-TWILIO_PHONE_NUMBER=
 ```
 
 `KEYCLOAK_SECRET` becomes the `spring-cloud-client` secret when Keycloak imports the realm. Generate one with `openssl rand -hex 32`.
-The Twilio values can stay dummy; SMS sending just fails in the notification-service log.
+Without any `MAIL_*` values, shift emails go to Mailpit (http://localhost:8025). For real email, add your
+provider's SMTP settings (`MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_SMTP_AUTH=true`,
+`MAIL_STARTTLS=true`, `MAIL_FROM`); see `.env.example`. `scripts/deploy.sh` copies `.env` to the homelab too.
 
 ### 2. Build the service images
 
@@ -108,6 +107,7 @@ The realm import creates two users (dev only; never expose these to the internet
 | Eureka | http://localhost:8761 | — |
 | Grafana | http://localhost:3000 | `admin` / `password` |
 | Prometheus | http://localhost:9090 | — |
+| Mailpit (caught emails) | http://localhost:8025 | — |
 | Zipkin | http://localhost:9411 | — |
 
 ## Keycloak realm
@@ -232,4 +232,3 @@ Tracked in the project TODO. The main ones:
 
 - Forbidden actions return **422** instead of 403 (`UserForbiddenException` mapping).
 - Schedule routes trust `X-User-*` headers sent by the browser; only the user route gets them from the token.
-- Notification SMS fails until Twilio is replaced with email.
