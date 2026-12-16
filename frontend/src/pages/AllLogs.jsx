@@ -4,6 +4,7 @@ import LogList from "../components/logs/LogList";
 import { keycloak } from "../keycloak";
 import { API_URL } from "../config";
 import CareLogModal from "../components/logs/CareLogModal";
+import CareLogQuestion from "../components/logs/CareLogQuestion";
 import CareLogSuggestions from "../components/logs/CareLogSuggestions";
 
 export default function AllLogs() {
@@ -57,6 +58,7 @@ export default function AllLogs() {
         </Button>
       </div>
 
+      <CareLogQuestion />
       <CareLogSuggestions />
 
       {isLoading ? <p>Loading...</p> : <LogList logs={loadedLogs} />}

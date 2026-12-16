@@ -1,5 +1,6 @@
 package com.caregiver.aiservice.controller.advice;
 
+import com.caregiver.aiservice.exceptions.InvalidRequestException;
 import com.caregiver.aiservice.exceptions.UnavailableException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -16,6 +17,12 @@ public class GlobalControllerAdvice {
     @ResponseStatus(HttpStatus.SERVICE_UNAVAILABLE)
     String unavailableHandler(UnavailableException e) {
         log.warn("{}", e.getMessage(), e.getCause());
+        return e.getMessage();
+    }
+
+    @ExceptionHandler(InvalidRequestException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    String invalidRequestHandler(InvalidRequestException e) {
         return e.getMessage();
     }
 }

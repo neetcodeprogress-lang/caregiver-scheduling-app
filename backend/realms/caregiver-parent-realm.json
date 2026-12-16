@@ -461,6 +461,58 @@
   "webAuthnPolicyPasswordlessExtraOrigins": [],
   "users": [
     {
+      "username": "caregiver2",
+      "firstName": "Cora",
+      "lastName": "Test",
+      "email": "caregiver2@example.com",
+      "emailVerified": true,
+      "enabled": true,
+      "attributes": {
+        "phone-number": [
+          "555-0102"
+        ],
+        "user-type": [
+          "CAREGIVER"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "password",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "default-roles-caregiver-parent"
+      ]
+    },
+    {
+      "username": "caregiver3",
+      "firstName": "Cody",
+      "lastName": "Test",
+      "email": "caregiver3@example.com",
+      "emailVerified": true,
+      "enabled": true,
+      "attributes": {
+        "phone-number": [
+          "555-0103"
+        ],
+        "user-type": [
+          "CAREGIVER"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "password",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "default-roles-caregiver-parent"
+      ]
+    },
+    {
       "id": "93d5f44e-f06c-4b60-acac-dcc8114c93d8",
       "username": "caregiver1",
       "firstName": "Cal",

@@ -12,7 +12,7 @@ import java.time.Duration;
 public class AnthropicConfig {
 
     // The key comes from ANTHROPIC_API_KEY (backend/.env, never committed). Without it the client is still
-    // built, so the service starts, but ClaudeSuggestionClient answers 503 instead of calling Claude.
+    // built, so the service starts, but ClaudeCareLogClient answers 503 instead of calling Claude.
     @Bean
     public AnthropicClient anthropicClient(@Value("${ai.anthropic.api-key:}") String apiKey) {
         AnthropicOkHttpClient.Builder builder = AnthropicOkHttpClient.builder()

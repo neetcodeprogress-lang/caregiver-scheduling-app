@@ -16,7 +16,7 @@ The React frontend lives in the separate [`caregiver-ui`](https://github.com/nee
 | `schedule-service` | Availability and shifts (`/api/schedule/availability`, `/api/schedule/shift`) | MySQL `mysql-schedule` |
 | `carelog-service` | Care logs (`/api/carelog`) | MongoDB `mongo-carelog` |
 | `notification-service` | Consumes Kafka events and emails caregivers about new shifts (SMTP) | — |
-| `ai-service` | Suggestions from Claude, based on the last 30 days of care logs (`POST /api/ai/carelog-suggestions`) | — (reads carelog-service) |
+| `ai-service` | Claude suggestions and answers to questions, based on the last 30 days of care logs (`POST /api/ai/carelog-suggestions`, `POST /api/ai/carelog-question`) | — (reads carelog-service) |
 
 Supporting containers: Keycloak (+ its own MySQL), Kafka (KRaft), Mailpit, Zipkin, Prometheus, Grafana.
 
@@ -41,7 +41,7 @@ KEYCLOAK_SECRET=<any long random string>
 `KEYCLOAK_SECRET` becomes the `spring-cloud-client` secret when Keycloak imports the realm. Generate one with `openssl rand -hex 32`.
 Without any `MAIL_*` values, shift emails go to Mailpit (http://localhost:8025). For real email, add your
 provider's SMTP settings (`MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_SMTP_AUTH=true`,
-`MAIL_STARTTLS=true`, `MAIL_FROM`); see `.env.example`. For AI suggestions, add `ANTHROPIC_API_KEY` (from the
+`MAIL_STARTTLS=true`, `MAIL_FROM`); see `.env.example`. For the AI features, add `ANTHROPIC_API_KEY` (from the
 Claude Console); only the `ai-service` container gets it. `scripts/deploy.sh` copies `.env` to the homelab too.
 
 ### 2. Build the service images
@@ -86,20 +86,34 @@ Open http://localhost:3001 and log in with a test user.
 scripts/smoke-test.sh
 ```
 
-It logs in as both test users and exercises every route through the gateway: users, availability,
-shift rules (outside availability → 400, overlap → 409) and care logs. All checks should pass.
+It logs in as `manager1` and `caregiver1` and exercises every route through the gateway: users, availability,
+shift rules (outside availability → 400, overlap → 409) and care logs. All checks should pass. Locally it
+deletes the care log it created at the end.
 To test another host: `GATEWAY=http://host:8181 KEYCLOAK=http://host:8080 scripts/smoke-test.sh`.
-It only checks that the AI route works; `AI=1 scripts/smoke-test.sh` also asks Claude for suggestions
-(a real API call that costs a few cents, and needs `ANTHROPIC_API_KEY` in `.env`).
+It only checks that the AI routes work; `AI=1 scripts/smoke-test.sh` also asks Claude for suggestions and
+answers a question (real API calls that cost a few cents together, and need `ANTHROPIC_API_KEY` in `.env`).
+
+## Demo data
+
+```
+scripts/demo-data.sh
+```
+
+Creates `caregiver2` and `caregiver3` in Keycloak if they're missing, gives the three caregivers a weekly
+availability, and **replaces all care logs** with three weeks of sample logs about one person (dated relative
+to today, in Central time, so re-run it right before a demo). Run it on the machine running the stack.
 
 ## Test users
 
-The realm import creates two users (dev only; never expose these to the internet):
+The realm import creates these users (dev only; never expose these to the internet). On a Keycloak that
+was set up before `caregiver2`/`caregiver3` were added, `scripts/demo-data.sh` creates them.
 
 | Username | Password | Role (`user-type`) |
 |---|---|---|
 | `manager1` | `password` | `MANAGER`: creates shifts, sees everyone's availability |
 | `caregiver1` | `password` | `CAREGIVER`: sets availability, sees own shifts, writes care logs |
+| `caregiver2` | `password` | `CAREGIVER` |
+| `caregiver3` | `password` | `CAREGIVER` |
 
 ## URLs
 

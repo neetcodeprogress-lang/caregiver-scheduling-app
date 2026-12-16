@@ -1,11 +1,13 @@
 package com.caregiver.aiservice.service;
 
 import com.caregiver.aiservice.client.CareLogClient;
-import com.caregiver.aiservice.client.ClaudeSuggestionClient;
+import com.caregiver.aiservice.client.ClaudeCareLogClient;
+import com.caregiver.aiservice.dto.CareLogAnswerResponse;
 import com.caregiver.aiservice.dto.CareLogEntry;
 import com.caregiver.aiservice.dto.CareLogSuggestion;
 import com.caregiver.aiservice.dto.CareLogSuggestionsResponse;
 import com.caregiver.aiservice.dto.UserHeaders;
+import com.caregiver.aiservice.exceptions.InvalidRequestException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -17,24 +19,25 @@ import java.util.List;
 import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-/** Unit tests for CareLogSuggestionService, with carelog-service and Claude replaced by fakes. */
+/** Unit tests for CareLogAiService, with carelog-service and Claude replaced by fakes. */
 @ExtendWith(MockitoExtension.class)
-class CareLogSuggestionServiceTest {
+class CareLogAiServiceTest {
 
     private static final UserHeaders CAREGIVER = new UserHeaders("kc-caregiver-1", "CAREGIVER", null);
 
     @Mock private CareLogClient careLogClient;
-    @Mock private ClaudeSuggestionClient claudeClient;
-    private CareLogSuggestionService service;
+    @Mock private ClaudeCareLogClient claudeClient;
+    private CareLogAiService service;
 
     @BeforeEach
     void setUp() {
         // 30 days, at most 3 logs (small so the cap is easy to test)
-        service = new CareLogSuggestionService(careLogClient, claudeClient, 30, 3);
+        service = new CareLogAiService(careLogClient, claudeClient, 30, 3);
     }
 
     @Test
@@ -82,5 +85,44 @@ class CareLogSuggestionServiceTest {
         // Assert
         verify(claudeClient).suggestFromCareLogs(logs.subList(0, 3));
         assertEquals(3, result.logsUsed());
+    }
+
+    @Test
+    void answer_sendsTheQuestionAndTheRecentLogsToClaude() {
+        // Arrange
+        List<CareLogEntry> logs = List.of(new CareLogEntry("SLEEP", "Up at 3am", Instant.parse("2026-12-15T09:00:00Z")));
+        when(careLogClient.getRecentLogs(30, CAREGIVER)).thenReturn(logs);
+        when(claudeClient.answerQuestion(logs, "How is she sleeping?")).thenReturn("She woke up at 3am on Dec 15.");
+
+        // Act
+        CareLogAnswerResponse result = service.answer("How is she sleeping?", CAREGIVER);
+
+        // Assert
+        assertEquals(new CareLogAnswerResponse("She woke up at 3am on Dec 15.", 1, 30), result);
+    }
+
+    @Test
+    void answer_withNoRecentLogs_doesNotCallClaude() {
+        // Arrange
+        when(careLogClient.getRecentLogs(30, CAREGIVER)).thenReturn(List.of());
+
+        // Act
+        CareLogAnswerResponse result = service.answer("How is she sleeping?", CAREGIVER);
+
+        // Assert
+        assertEquals(new CareLogAnswerResponse(null, 0, 30), result);
+        verifyNoInteractions(claudeClient);
+    }
+
+    @Test
+    void answer_rejectsEmptyOrTooLongQuestions_beforeLoadingAnything() {
+        // Act + Assert
+        assertEquals("Type a question first.",
+                assertThrows(InvalidRequestException.class, () -> service.answer("   ", CAREGIVER)).getMessage());
+        assertEquals("Type a question first.",
+                assertThrows(InvalidRequestException.class, () -> service.answer(null, CAREGIVER)).getMessage());
+        assertEquals("Keep the question under 500 characters.",
+                assertThrows(InvalidRequestException.class, () -> service.answer("x".repeat(501), CAREGIVER)).getMessage());
+        verifyNoInteractions(careLogClient, claudeClient);
     }
 }
