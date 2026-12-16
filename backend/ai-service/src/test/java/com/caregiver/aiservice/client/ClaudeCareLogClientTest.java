@@ -101,7 +101,7 @@ class ClaudeCareLogClientTest {
         ArgumentCaptor<StructuredMessageCreateParams<CareLogSuggestions>> sent =
                 ArgumentCaptor.forClass(StructuredMessageCreateParams.class);
         verify(anthropic.beta().messages()).create(sent.capture());
-        assertEquals("claude-opus-5-5", sent.getValue().model().asString());
+        assertEquals("claude-sonnet-5-5", sent.getValue().model().asString());
         assertTrue(sent.getValue().fallbacks().isPresent());
         assertEquals(CareLogSuggestions.class, sent.getValue().outputType());
     }
@@ -121,7 +121,7 @@ class ClaudeCareLogClientTest {
         assertEquals("Claude is unavailable right now. Try again in a minute.", e.getMessage());
         ArgumentCaptor<MessageCreateParams> sent = ArgumentCaptor.forClass(MessageCreateParams.class);
         verify(anthropic.beta().messages()).create(sent.capture());
-        assertEquals("claude-opus-5-5", sent.getValue().model().asString());
+        assertEquals("claude-sonnet-5-5", sent.getValue().model().asString());
         assertEquals(ClaudeCareLogClient.QUESTION_SYSTEM_PROMPT, sent.getValue().system().orElseThrow().asString());
         assertTrue(sent.getValue().fallbacks().isPresent());
         assertTrue(sent.getValue().messages().getFirst().content().orElseThrow().asString().contains("<question>\nDid she eat breakfast?\n</question>"));
@@ -142,6 +142,6 @@ class ClaudeCareLogClientTest {
     }
 
     private static ClaudeCareLogClient client(AnthropicClient anthropic, String apiKey) {
-        return new ClaudeCareLogClient(anthropic, apiKey, "claude-opus-5-5", "America/Chicago");
+        return new ClaudeCareLogClient(anthropic, apiKey, "claude-sonnet-5-5", "America/Chicago");
     }
 }
