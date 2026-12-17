@@ -22,6 +22,7 @@ services:
     environment:
       # Issuer and login pages use the HTTPS URL; the gateway still talks to http://keycloak:8080
       KC_HOSTNAME: https://${PUBLIC_HOST:?}:8445
+      UI_ORIGIN: https://${PUBLIC_HOST:?}:8443
       KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
 
   mongo-carelog:

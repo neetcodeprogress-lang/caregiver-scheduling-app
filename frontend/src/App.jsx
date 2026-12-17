@@ -49,7 +49,6 @@ function App() {
       })
         .then((res) => res.json())
         .then((userData) => {
-          console.log("User synced and loaded:", userData);
           setLocalUser(userData); // should now have user
         });
     }

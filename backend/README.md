@@ -134,7 +134,7 @@ was set up before `caregiver2`/`caregiver3` were added, `scripts/demo-data.sh` c
 (first start, or after deleting it). It defines:
 
 - `caregiver-ui-client`: public client for the frontend (PKCE), allowed from `http://localhost:3001`
-  and the homelab origin `https://homelab.oarfish-universe.ts.net:8443`
+  and `${UI_ORIGIN}` (compose sets it: `http://localhost:3001` locally, the HTTPS frontend address on the homelab)
 - `spring-cloud-client`: confidential client (currently unused; the gateway only validates tokens);
   secret comes from `KEYCLOAK_SECRET`
 - `user-type` (`MANAGER`/`CAREGIVER`) and `phone-number` user attributes, added to tokens by the
@@ -167,14 +167,15 @@ Data lives in git-ignored folders next to the compose file: `mysql-*`, `mongo-da
 ## Homelab deployment
 
 The code stays on the dev machine; the homelab server (`ssh homelab`) only runs images. Everything is
-reachable from the tailnet only, over HTTPS via Tailscale Serve:
+reachable from the tailnet only, over HTTPS via Tailscale Serve. `PUBLIC_HOST` is the server's
+Tailscale name (like `myserver.my-tailnet.ts.net`); put it in `.env`, where `scripts/deploy.sh` reads it:
 
 | What | URL | Server port |
 |---|---|---|
-| Frontend | https://homelab.oarfish-universe.ts.net:8443 | 127.0.0.1:3001 (nginx) |
-| API gateway | https://homelab.oarfish-universe.ts.net:8444 | 127.0.0.1:8181 |
-| Keycloak | https://homelab.oarfish-universe.ts.net:8445 | 127.0.0.1:8080 |
-| Image registry | https://homelab.oarfish-universe.ts.net:5443 | 127.0.0.1:5000 |
+| Frontend | `https://$PUBLIC_HOST:8443` | 127.0.0.1:3001 (nginx) |
+| API gateway | `https://$PUBLIC_HOST:8444` | 127.0.0.1:8181 |
+| Keycloak | `https://$PUBLIC_HOST:8445` | 127.0.0.1:8080 |
+| Image registry | `https://$PUBLIC_HOST:5443` | 127.0.0.1:5000 |
 
 All other ports (databases, Kafka, Grafana, Eureka, ...) are bound to `127.0.0.1` on the server; reach
 them with an SSH tunnel, e.g. `ssh -L 3000:localhost:3000 homelab` for Grafana.
@@ -197,7 +198,7 @@ plain `docker compose` commands there use both files).
 **Verify:**
 
 ```
-GATEWAY=https://homelab.oarfish-universe.ts.net:8444 KEYCLOAK=https://homelab.oarfish-universe.ts.net:8445 scripts/smoke-test.sh
+GATEWAY=https://$PUBLIC_HOST:8444 KEYCLOAK=https://$PUBLIC_HOST:8445 scripts/smoke-test.sh
 ```
 
 **One-time server setup** (already done):

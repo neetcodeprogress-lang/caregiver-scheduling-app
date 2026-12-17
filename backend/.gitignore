@@ -1,24 +1,18 @@
-/.idea
-/carelog-service/target
-/user-service/target
-/user-service/target
-user-service/target/classes/application.properties
-.DS_Store
-/schedule-service/target
-/api-gateway/target
+# Build output
+*/target/
+
+# Local data folders created by docker compose
 /mongo-data
+/mysql-schedule
+/mysql-schedule-backup
 /mysql-scheduling
 /mysql-user
-/notification-service/target
-/ai-service/target
-/discovery-server/target
-/mysql-schedule-backup
-/mysql-schedule
-
 /keycloak_mysql_data
 /grafana
-/discovery-server/target
-/discovery-server/target
-/discovery-server/target
+
+# Secrets and local notes
 .env
 /TODO.md
+
+/.idea
+.DS_Store

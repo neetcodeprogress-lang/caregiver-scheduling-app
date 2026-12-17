@@ -66,6 +66,8 @@ services:
 
       # Fills the ${KEYCLOAK_SECRET} placeholder in realms/caregiver-parent-realm.json on import
       KEYCLOAK_SECRET: ${KEYCLOAK_SECRET}
+      # Fills ${UI_ORIGIN}: the frontend's address, allowed to log in (docker-compose.homelab.yml sets the HTTPS one)
+      UI_ORIGIN: http://localhost:3001
 
     healthcheck:
       # Keycloak images often lack 'curl', so we use a bash TCP check

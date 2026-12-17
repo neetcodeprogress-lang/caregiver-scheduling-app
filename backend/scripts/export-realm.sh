@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Export the caregiver-parent realm from the running Keycloak container into realms/,
 # stripping the realm's signing keys and replacing the gateway client secret with a
-# ${KEYCLOAK_SECRET} placeholder so the file is safe to commit.
+# ${KEYCLOAK_SECRET} placeholder so the file is safe to commit. The frontend client's deployed
+# address goes back to the ${UI_ORIGIN} placeholder (filled in from compose on import).
 # Usage: scripts/export-realm.sh   (run from backend/, with the stack up)
 set -euo pipefail
 
@@ -24,6 +25,10 @@ keys = r["components"].pop("org.keycloak.keys.KeyProvider", [])
 for c in r["clients"]:
     if c["clientId"] == "spring-cloud-client":
         c["secret"] = "${KEYCLOAK_SECRET}"
+    if c["clientId"] == "caregiver-ui-client":
+        c["redirectUris"] = ["http://localhost:3001/*", "${UI_ORIGIN}/*"]
+        c["webOrigins"] = ["http://localhost:3001", "${UI_ORIGIN}"]
+        c["attributes"]["post.logout.redirect.uris"] = "http://localhost:3001/*##${UI_ORIGIN}/*"
 json.dump(r, open(out, "w"), indent=2)
 print(f"Wrote {out} (removed {len(keys)} key providers, secret replaced with placeholder)")
 EOF
