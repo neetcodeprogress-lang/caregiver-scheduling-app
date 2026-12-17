@@ -820,11 +820,11 @@
       "clientAuthenticatorType": "client-secret",
       "redirectUris": [
         "http://localhost:3001/*",
-        "https://homelab.oarfish-universe.ts.net:8443/*"
+        "${UI_ORIGIN}/*"
       ],
       "webOrigins": [
         "http://localhost:3001",
-        "https://homelab.oarfish-universe.ts.net:8443"
+        "${UI_ORIGIN}"
       ],
       "notBefore": 0,
       "bearerOnly": false,
@@ -838,7 +838,7 @@
       "protocol": "openid-connect",
       "attributes": {
         "realm_client": "false",
-        "post.logout.redirect.uris": "http://localhost:3001/*##https://homelab.oarfish-universe.ts.net:8443/*",
+        "post.logout.redirect.uris": "http://localhost:3001/*##${UI_ORIGIN}/*",
         "pkce.code.challenge.method": "S256"
       },
       "authenticationFlowBindingOverrides": {},
