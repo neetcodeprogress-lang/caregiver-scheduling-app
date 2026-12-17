@@ -2,7 +2,7 @@
 # Export the caregiver-parent realm from the running Keycloak container into realms/,
 # stripping the realm's signing keys and replacing the gateway client secret with a
 # ${KEYCLOAK_SECRET} placeholder so the file is safe to commit.
-# Usage: scripts/export-realm.sh   (run from caregiver-parent/, with the stack up)
+# Usage: scripts/export-realm.sh   (run from backend/, with the stack up)
 set -euo pipefail
 
 REALM=caregiver-parent

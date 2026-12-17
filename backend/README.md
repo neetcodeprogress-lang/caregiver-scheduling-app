@@ -1,10 +1,10 @@
-# caregiver-parent
+# Backend
 
 Backend for the Caregiver app: Spring Boot microservices behind a Spring Cloud Gateway, with
 Keycloak for login, Kafka for events, and Prometheus/Grafana/Zipkin for observability.
 Managers schedule shifts inside caregivers' availability; caregivers see their shifts and write care logs.
 
-The React frontend lives in the separate [`caregiver-ui`](https://github.com/neetcodeprogress-lang/caregiver-ui) repo.
+The React frontend is in [`../frontend`](../frontend).
 
 ## Services
 
@@ -32,7 +32,7 @@ Supporting containers: Keycloak (+ its own MySQL), Kafka (KRaft), Mailpit, Zipki
 
 ### 1. Create `.env`
 
-In `caregiver-parent/`, create a `.env` file (it is git-ignored):
+In `backend/`, copy `.env.example` to `.env` (it is git-ignored) and set:
 
 ```
 KEYCLOAK_SECRET=<any long random string>
@@ -70,7 +70,7 @@ You should see `AI-SERVICE`, `CARELOG-SERVICE`, `NOTIFICATION-SERVICE`, `SCHEDUL
 
 ### 4. Start the frontend
 
-In the `caregiver-ui` repo:
+In `frontend/`:
 
 ```
 npm install
@@ -110,7 +110,7 @@ was set up before `caregiver2`/`caregiver3` were added, `scripts/demo-data.sh` c
 
 | Username | Password | Role (`user-type`) |
 |---|---|---|
-| `manager1` | `password` | `MANAGER`: creates shifts, sees everyone's availability |
+| `manager1` | `password` | `MANAGER`: creates shifts, sees everyone's availability, reads (but can't write) care logs |
 | `caregiver1` | `password` | `CAREGIVER`: sets availability, sees own shifts, writes care logs |
 | `caregiver2` | `password` | `CAREGIVER` |
 | `caregiver3` | `password` | `CAREGIVER` |
@@ -179,19 +179,19 @@ reachable from the tailnet only, over HTTPS via Tailscale Serve:
 All other ports (databases, Kafka, Grafana, Eureka, ...) are bound to `127.0.0.1` on the server; reach
 them with an SSH tunnel, e.g. `ssh -L 3000:localhost:3000 homelab` for Grafana.
 
-**Deploy** (from `caregiver-parent/`, with `caregiver-ui` checked out next to it):
+**Deploy** (from `backend/`):
 
 ```
 ssh-add                 # once per login session
 scripts/deploy.sh
 ```
 
-It builds the six service images with Jib and the frontend image (`caregiver-ui/Dockerfile`), pushes
+It builds the seven service images with Jib and the frontend image (`frontend/Dockerfile`), pushes
 them to the registry tagged `latest` and a timestamp, copies the compose files, `prometheus/`,
 `realms/` and `.env` to `~/caregiver` on the server, and runs `docker compose up -d` there with
 `docker-compose.homelab.yml` on top. The server's `.env` pins `IMAGE_TAG` to that timestamp; to roll
 back, edit it there and re-run `docker compose up -d` (the server `.env` also sets `COMPOSE_FILE`, so
-plain `docker compose` commands there use both files). Turning it on/off: see `../HOMELAB.md`.
+plain `docker compose` commands there use both files).
 `SKIP_BUILD=1 scripts/deploy.sh` only syncs config and restarts.
 
 **Verify:**
@@ -244,9 +244,8 @@ docker compose restart grafana
 **`permission denied` on `/var/run/docker.sock`.** Add yourself to the `docker` group
 (`sudo usermod -aG docker $USER`), then log out and back in.
 
-## Known issues
+## Limitations
 
-Tracked in the project TODO. The main ones:
-
-- Forbidden actions return **422** instead of 403 (`UserForbiddenException` mapping).
-- Schedule routes trust `X-User-*` headers sent by the browser; only the user route gets them from the token.
+- Only new shifts send an email. Care log and availability events go through Kafka but are only logged.
+- The database schemas are managed by Hibernate (`ddl-auto=update`), not migrations. Fine for adding
+  tables and columns; renaming or removing one needs a manual change.
