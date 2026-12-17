@@ -20,9 +20,14 @@ public class CareLogController {
     @ResponseStatus(HttpStatus.CREATED)
     // The author comes from the X-User-* headers, which only the gateway sets (from the Keycloak token),
     // so a client can't write a log under someone else's name. Email is optional in the token.
+    // Only caregivers write logs: managers can read all of them but not add to them.
     public void createCareLog(@RequestBody CareLogRequest careLogRequest,
                               @RequestHeader("X-User-Id") String keycloakId,
-                              @RequestHeader(value = "X-User-Email", required = false) String email) {
+                              @RequestHeader(value = "X-User-Email", required = false) String email,
+                              @RequestHeader("X-User-Title") String title) {
+        if (!"CAREGIVER".equalsIgnoreCase(title)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only caregivers can write care logs");
+        }
         careLogService.createCareLog(careLogRequest, keycloakId, email);
     }
 

@@ -103,6 +103,7 @@ fi
 
 echo "Care logs"
 check "create care log"                         '2..' "${C[@]}" "${J[@]}" -X POST "$GATEWAY/api/carelog" -d '{"category":"HYDRATION","description":"smoke test: 1 glass of water"}'
+check "manager can't create care logs"         403 "${M[@]}" "${J[@]}" -X POST "$GATEWAY/api/carelog" -d '{"category":"HYDRATION","description":"smoke test: manager log"}'
 check "list care logs"                          200 "${C[@]}" "$GATEWAY/api/carelog"
 AUTHOR=$(json 'next(l["authorKeycloakId"] for l in d if l["description"]=="smoke test: 1 glass of water")')
 [[ $AUTHOR == "$CKID" ]] && { pass=$((pass+1)); echo "  PASS  care log records its author                     $AUTHOR"; } \

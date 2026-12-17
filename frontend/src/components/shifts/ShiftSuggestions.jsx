@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Alert, Badge, Button, Card, Form, Spinner, Table } from "react-bootstrap";
 import { keycloak } from "../../keycloak";
 import { API_URL } from "../../config";
+import { localDate } from "../../dates";
 
 // yyyy-mm-dd in the browser's time zone (toISOString would use UTC and can be a day off)
 function toDateInput(d) {
@@ -15,9 +16,9 @@ export function nextMonday(today = new Date()) {
   return toDateInput(d);
 }
 
-// "2026-12-21" -> "Mon Dec 21", read as a local date (new Date("2026-12-21") would be UTC midnight)
+// "2026-12-21" -> "Mon Dec 21"
 function dayLabel(date) {
-  return new Date(`${date}T00:00`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+  return localDate(date).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
 }
 
 // Manager-only: Claude proposes a week of shifts from everyone's availability, and each one can be

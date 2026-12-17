@@ -7,7 +7,9 @@ import CareLogModal from "../components/logs/CareLogModal";
 import CareLogQuestion from "../components/logs/CareLogQuestion";
 import CareLogSuggestions from "../components/logs/CareLogSuggestions";
 
-export default function AllLogs() {
+export default function AllLogs({ localUser }) {
+  // Managers read every log but don't write them (the backend also refuses with 403)
+  const canWrite = localUser?.title?.toUpperCase() === "CAREGIVER";
   const [isLoading, setIsLoading] = useState(true);
   const [loadedLogs, setLoadedLogs] = useState([]);
   const [showModal, setShowModal] = useState(false);
@@ -53,9 +55,11 @@ export default function AllLogs() {
     <section className="container mt-4">
       <div className="d-flex justify-content-between align-items-center mb-3">
         <h2>Care Giver Logs</h2>
-        <Button variant="outline-dark" onClick={() => setShowModal(true)}>
-          Create new log
-        </Button>
+        {canWrite && (
+          <Button variant="outline-dark" onClick={() => setShowModal(true)}>
+            Create new log
+          </Button>
+        )}
       </div>
 
       <CareLogQuestion />
@@ -63,13 +67,13 @@ export default function AllLogs() {
 
       {isLoading ? <p>Loading...</p> : <LogList logs={loadedLogs} />}
 
-        {/* Child component */}
-    
-      <CareLogModal
-        show={showModal}
-        handleClose={() => setShowModal(false)}
-        onSuccess={fetchLogs} //refresh list after saving
-      />
+      {canWrite && (
+        <CareLogModal
+          show={showModal}
+          handleClose={() => setShowModal(false)}
+          onSuccess={fetchLogs} //refresh list after saving
+        />
+      )}
     </section>
   );
 }
