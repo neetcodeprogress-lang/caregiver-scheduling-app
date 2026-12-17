@@ -1,5 +1,6 @@
 package com.caregiver.aiservice.controller.advice;
 
+import com.caregiver.aiservice.exceptions.ForbiddenException;
 import com.caregiver.aiservice.exceptions.InvalidRequestException;
 import com.caregiver.aiservice.exceptions.UnavailableException;
 import lombok.extern.slf4j.Slf4j;
@@ -23,6 +24,12 @@ public class GlobalControllerAdvice {
     @ExceptionHandler(InvalidRequestException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     String invalidRequestHandler(InvalidRequestException e) {
+        return e.getMessage();
+    }
+
+    @ExceptionHandler(ForbiddenException.class)
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    String forbiddenHandler(ForbiddenException e) {
         return e.getMessage();
     }
 }

@@ -3,8 +3,11 @@ package com.caregiver.aiservice.controller;
 import com.caregiver.aiservice.dto.CareLogAnswerResponse;
 import com.caregiver.aiservice.dto.CareLogQuestionRequest;
 import com.caregiver.aiservice.dto.CareLogSuggestionsResponse;
+import com.caregiver.aiservice.dto.ShiftSuggestionsRequest;
+import com.caregiver.aiservice.dto.ShiftSuggestionsResponse;
 import com.caregiver.aiservice.dto.UserHeaders;
 import com.caregiver.aiservice.service.CareLogAiService;
+import com.caregiver.aiservice.service.ShiftSuggestionService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
@@ -16,6 +19,7 @@ import org.springframework.web.bind.annotation.*;
 public class AiController {
 
     private final CareLogAiService careLogAiService;
+    private final ShiftSuggestionService shiftSuggestionService;
 
     @PostMapping("/carelog-suggestions")
     public CareLogSuggestionsResponse carelogSuggestions(
@@ -32,5 +36,15 @@ public class AiController {
             @RequestHeader(value = "X-User-Title", required = false) String title,
             @RequestHeader(value = "X-User-Email", required = false) String email) {
         return careLogAiService.answer(request.question(), new UserHeaders(keycloakId, title, email));
+    }
+
+    // Managers only (checked in the service)
+    @PostMapping("/shift-suggestions")
+    public ShiftSuggestionsResponse shiftSuggestions(
+            @RequestBody ShiftSuggestionsRequest request,
+            @RequestHeader("X-User-Id") String keycloakId,
+            @RequestHeader(value = "X-User-Title", required = false) String title,
+            @RequestHeader(value = "X-User-Email", required = false) String email) {
+        return shiftSuggestionService.suggest(request.weekStart(), new UserHeaders(keycloakId, title, email));
     }
 }

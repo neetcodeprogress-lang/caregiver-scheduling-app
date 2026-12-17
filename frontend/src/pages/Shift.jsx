@@ -12,6 +12,7 @@ import {
 } from "react-bootstrap";
 import { keycloak } from "../keycloak";
 import { API_URL } from "../config";
+import ShiftSuggestions from "../components/shifts/ShiftSuggestions";
 
 export default function Shift({ localUser }) {
   const isManager = localUser.title === "MANAGER";
@@ -195,6 +196,8 @@ export default function Shift({ localUser }) {
       )}
 
       {isManager ? (
+        <>
+        <ShiftSuggestions onShiftCreated={fetchAllShifts} />
         <Row>
           {/* LEFT SIDE: Selection & Reference */}
           <Col lg={4}>
@@ -364,6 +367,7 @@ export default function Shift({ localUser }) {
             </Card>
           </Col>
         </Row>
+        </>
       ) : (
         /* CAREGIVER VIEW */
         <Card className="shadow-sm">
