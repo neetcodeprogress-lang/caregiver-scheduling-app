@@ -13,6 +13,7 @@ import {
 import { keycloak } from "../keycloak";
 import { API_URL } from "../config";
 import ShiftSuggestions from "../components/shifts/ShiftSuggestions";
+import { localDate } from "../dates";
 
 export default function Shift({ localUser }) {
   const isManager = localUser.title === "MANAGER";
@@ -390,7 +391,7 @@ export default function Shift({ localUser }) {
                       <strong>{s.date}</strong>
                     </td>
                     <td>
-                      {new Date(s.date).toLocaleDateString("en-US", {
+                      {localDate(s.date).toLocaleDateString("en-US", {
                         weekday: "long",
                       })}
                     </td>

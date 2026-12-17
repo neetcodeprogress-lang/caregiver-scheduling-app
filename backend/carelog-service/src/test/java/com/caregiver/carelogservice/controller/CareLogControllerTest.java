@@ -53,6 +53,7 @@ class CareLogControllerTest {
         mockMvc.perform(post("/api/carelog")
                         .header("X-User-Id", "kc-caregiver-1")
                         .header("X-User-Email", "caregiver@example.com")
+                        .header("X-User-Title", "CAREGIVER")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"category\":\"FOOD\",\"description\":\"Ate half a bowl of oatmeal\"}"))
                 .andExpect(status().isCreated());
@@ -96,9 +97,35 @@ class CareLogControllerTest {
     }
 
     @Test
+    void createCareLog_byAManager_isForbidden() throws Exception {
+        // Act + Assert: managers read every log but don't write them
+        mockMvc.perform(post("/api/carelog")
+                        .header("X-User-Id", "kc-manager-1")
+                        .header("X-User-Title", "MANAGER")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"category\":\"FOOD\",\"description\":\"Ate half a bowl of oatmeal\"}"))
+                .andExpect(status().isForbidden());
+
+        verifyNoInteractions(careLogService);
+    }
+
+    @Test
+    void createCareLog_withoutAUserType_isRejected() throws Exception {
+        // Act + Assert: only caregivers write logs, so a missing title isn't let through either
+        mockMvc.perform(post("/api/carelog")
+                        .header("X-User-Id", "kc-caregiver-1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"category\":\"FOOD\",\"description\":\"Ate half a bowl of oatmeal\"}"))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(careLogService);
+    }
+
+    @Test
     void createCareLog_withoutAUser_isRejected() throws Exception {
         // Act + Assert: no X-User-Id means the gateway didn't see a logged-in user
         mockMvc.perform(post("/api/carelog")
+                        .header("X-User-Title", "CAREGIVER")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"category\":\"FOOD\",\"description\":\"Ate half a bowl of oatmeal\"}"))
                 .andExpect(status().isBadRequest());
