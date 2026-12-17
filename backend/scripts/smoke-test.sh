@@ -3,7 +3,7 @@
 # Usage: scripts/smoke-test.sh            (local stack)
 #        GATEWAY=http://homelab:8181 KEYCLOAK=http://homelab:8080 scripts/smoke-test.sh
 #        MAILPIT= scripts/smoke-test.sh    (skip the email check, e.g. when real SMTP is set up)
-#        AI=1 scripts/smoke-test.sh        (also ask Claude for suggestions and a question; costs a few cents)
+#        AI=1 scripts/smoke-test.sh        (also asks Claude for suggestions, a question and a schedule; a few cents)
 # Locally the care log it creates is deleted again at the end (needs the mongo-carelog container).
 # Needs the test users from realms/caregiver-parent-realm.json (manager1 / caregiver1).
 set -uo pipefail
@@ -120,6 +120,9 @@ check "questions are POST only (route works)"   405 "${C[@]}" "$GATEWAY/api/ai/c
 # Free too: an empty question is rejected before any logs are loaded or Claude is asked
 check "empty question is rejected"              400 "${C[@]}" "${J[@]}" -X POST "$GATEWAY/api/ai/carelog-question" -d '{"question":"  "}'
 body_is "  ...and says why"                             "Type a question first."
+check "schedule suggestions are POST only"      405 "${M[@]}" "$GATEWAY/api/ai/shift-suggestions"
+check "caregiver can't get schedule suggestions" 403 "${C[@]}" "${J[@]}" -X POST "$GATEWAY/api/ai/shift-suggestions" -d "{\"weekStart\":\"$MONDAY\"}"
+body_is "  ...and says why"                             "Only managers can get schedule suggestions."
 if [[ -n ${AI:-} ]]; then
   # Calls Claude for real (costs a few cents): AI=1 scripts/smoke-test.sh
   check "caregiver gets care log suggestions"   200 "${C[@]}" -X POST --max-time 120 "$GATEWAY/api/ai/carelog-suggestions"
@@ -131,6 +134,12 @@ if [[ -n ${AI:-} ]]; then
   ANSWER=$(json 'len(d["answer"] or "")')
   [[ $ANSWER -gt 0 ]] && { pass=$((pass+1)); echo "  PASS  Claude answered                                $ANSWER chars"; } \
     || { fail=$((fail+1)); echo "  FAIL  Claude answered                                got an empty answer"; }
+  # Only asks for a plan; none of the suggested shifts are created
+  check "manager gets schedule suggestions"     200 "${M[@]}" "${J[@]}" -X POST --max-time 120 "$GATEWAY/api/ai/shift-suggestions" \
+    -d "{\"weekStart\":\"$MONDAY\"}"
+  PLANNED=$(json 'len(d["shifts"])')
+  [[ $PLANNED -gt 0 ]] && { pass=$((pass+1)); echo "  PASS  Claude planned shifts                          $PLANNED (left out: $(json 'd["skipped"]'))"; } \
+    || { fail=$((fail+1)); echo "  FAIL  Claude planned shifts                          got $PLANNED; message: $(json 'd["message"]')"; }
 else
   echo "  SKIP  Claude calls (cost money; run with AI=1)"
 fi

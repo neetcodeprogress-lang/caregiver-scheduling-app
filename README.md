@@ -14,7 +14,9 @@ flowchart LR
     GW --> CS[carelog-service<br/>MongoDB]
     GW --> AI[ai-service]
     AI -->|last 30 days of logs| CS
-    AI -->|suggestions, questions| CL[Claude API]
+    AI -->|availability, shifts| SS
+    AI -->|caregivers| US
+    AI -->|suggestions, questions, schedules| CL[Claude API]
     SS -->|checks user exists| US
     SS -->|shift events| K[(Kafka)]
     CS -->|carelog events| K
@@ -27,11 +29,11 @@ flowchart LR
 - **user-service:** user profiles, created on first login from the Keycloak token.
 - **schedule-service:** caregiver availability and shifts. A shift has to fall inside the caregiver's availability and can't overlap another shift. Creating one publishes a Kafka event.
 - **carelog-service:** care log entries (category + description), newest first.
-- **ai-service:** asks Claude (Anthropic's API) about the care logs. It reads everyone's care logs from the last 30 days from carelog-service, then either returns 3 to 5 ideas to try (meals, habits, routines) as structured JSON the page shows as cards, or answers a question someone typed, using only what the logs say.
+- **ai-service:** asks Claude (Anthropic's API) about the care logs. It reads everyone's care logs from the last 30 days from carelog-service, then either returns 3 to 5 ideas to try (meals, habits, routines) as structured JSON the page shows as cards, or answers a question someone typed, using only what the logs say. For managers it also plans a week of shifts from everyone's availability (schedule-service) and the shifts already scheduled. It checks every shift Claude proposes against the scheduling rules and works out which hours would still be uncovered.
 - **notification-service:** consumes Kafka events and emails the caregiver the date and time when they're scheduled. Locally the emails go to Mailpit, a fake mail server with a web inbox.
 - **Observability:** Zipkin for distributed tracing, Prometheus + Grafana for metrics.
 
-There are two roles. **Managers** see every caregiver's availability and create shifts. **Caregivers** set their availability, see their own shifts and write care logs. Anyone logged in can ask Claude a question about the care logs, or for suggestions, on the care log page.
+There are two roles. **Managers** see every caregiver's availability and create shifts. **Caregivers** set their availability, see their own shifts and write care logs. Anyone logged in can ask Claude a question about the care logs, or for suggestions, on the care log page. On the shifts page, managers can have Claude suggest a week's schedule and create the shifts they like with one click.
 
 ## Running it locally
 

@@ -16,7 +16,7 @@ The React frontend lives in the separate [`caregiver-ui`](https://github.com/nee
 | `schedule-service` | Availability and shifts (`/api/schedule/availability`, `/api/schedule/shift`) | MySQL `mysql-schedule` |
 | `carelog-service` | Care logs (`/api/carelog`) | MongoDB `mongo-carelog` |
 | `notification-service` | Consumes Kafka events and emails caregivers about new shifts (SMTP) | — |
-| `ai-service` | Claude suggestions and answers to questions, based on the last 30 days of care logs (`POST /api/ai/carelog-suggestions`, `POST /api/ai/carelog-question`) | — (reads carelog-service) |
+| `ai-service` | Claude suggestions and answers to questions from the last 30 days of care logs (`POST /api/ai/carelog-suggestions`, `POST /api/ai/carelog-question`), and a week's schedule for managers (`POST /api/ai/shift-suggestions`) | — (reads carelog-, schedule- and user-service) |
 
 Supporting containers: Keycloak (+ its own MySQL), Kafka (KRaft), Mailpit, Zipkin, Prometheus, Grafana.
 
@@ -90,8 +90,8 @@ It logs in as `manager1` and `caregiver1` and exercises every route through the 
 shift rules (outside availability → 400, overlap → 409) and care logs. All checks should pass. Locally it
 deletes the care log it created at the end.
 To test another host: `GATEWAY=http://host:8181 KEYCLOAK=http://host:8080 scripts/smoke-test.sh`.
-It only checks that the AI routes work; `AI=1 scripts/smoke-test.sh` also asks Claude for suggestions and
-answers a question (real API calls that cost a few cents together, and need `ANTHROPIC_API_KEY` in `.env`).
+It only checks that the AI routes work; `AI=1 scripts/smoke-test.sh` also asks Claude for suggestions,
+an answer to a question and a week's schedule (real API calls that cost a few cents together, and need `ANTHROPIC_API_KEY` in `.env`).
 
 ## Demo data
 

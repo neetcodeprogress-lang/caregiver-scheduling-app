@@ -3,10 +3,15 @@ package com.caregiver.aiservice.controller;
 import com.caregiver.aiservice.dto.CareLogAnswerResponse;
 import com.caregiver.aiservice.dto.CareLogSuggestion;
 import com.caregiver.aiservice.dto.CareLogSuggestionsResponse;
+import com.caregiver.aiservice.dto.CoverageGap;
+import com.caregiver.aiservice.dto.ShiftSuggestion;
+import com.caregiver.aiservice.dto.ShiftSuggestionsResponse;
 import com.caregiver.aiservice.dto.UserHeaders;
+import com.caregiver.aiservice.exceptions.ForbiddenException;
 import com.caregiver.aiservice.exceptions.InvalidRequestException;
 import com.caregiver.aiservice.exceptions.UnavailableException;
 import com.caregiver.aiservice.service.CareLogAiService;
+import com.caregiver.aiservice.service.ShiftSuggestionService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -14,6 +19,8 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 
 import static org.mockito.Mockito.verify;
@@ -34,6 +41,7 @@ class AiControllerTest {
 
     @Autowired private MockMvc mockMvc;
     @MockitoBean private CareLogAiService careLogAiService;
+    @MockitoBean private ShiftSuggestionService shiftSuggestionService;
 
     @Test
     void carelogSuggestions_returnsTheSuggestions() throws Exception {
@@ -128,5 +136,58 @@ class AiControllerTest {
                 .andExpect(status().isMethodNotAllowed());
 
         verifyNoInteractions(careLogAiService);
+    }
+
+    @Test
+    void shiftSuggestions_returnsShiftsTheManagerCanCreate() throws Exception {
+        // Arrange
+        UserHeaders manager = new UserHeaders("kc-manager", "MANAGER", null);
+        LocalDate monday = LocalDate.parse("2026-12-21");
+        when(shiftSuggestionService.suggest(monday, manager)).thenReturn(new ShiftSuggestionsResponse(monday,
+                List.of(new ShiftSuggestion(2, "kc-2", "c2@example.com", monday,
+                        LocalTime.parse("13:00"), LocalTime.parse("17:00"), "Covers Monday afternoon")),
+                List.of(new CoverageGap(monday, LocalTime.parse("08:00"), LocalTime.parse("09:00"))), 1, null));
+
+        // Act + Assert: times as HH:mm, the format POST /api/schedule/shift takes
+        mockMvc.perform(post("/api/ai/shift-suggestions")
+                        .header("X-User-Id", "kc-manager")
+                        .header("X-User-Title", "MANAGER")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"weekStart\":\"2026-12-21\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.weekStart").value("2026-12-21"))
+                .andExpect(jsonPath("$.shifts[0].userId").value(2))
+                .andExpect(jsonPath("$.shifts[0].keycloakId").value("kc-2"))
+                .andExpect(jsonPath("$.shifts[0].date").value("2026-12-21"))
+                .andExpect(jsonPath("$.shifts[0].start").value("13:00"))
+                .andExpect(jsonPath("$.shifts[0].end").value("17:00"))
+                .andExpect(jsonPath("$.gaps[0].date").value("2026-12-21"))
+                .andExpect(jsonPath("$.gaps[0].start").value("08:00"))
+                .andExpect(jsonPath("$.gaps[0].end").value("09:00"))
+                .andExpect(jsonPath("$.skipped").value(1));
+    }
+
+    @Test
+    void shiftSuggestions_forACaregiver_is403WithAMessage() throws Exception {
+        // Arrange
+        when(shiftSuggestionService.suggest(LocalDate.parse("2026-12-21"), new UserHeaders("kc-2", "CAREGIVER", null)))
+                .thenThrow(new ForbiddenException("Only managers can get schedule suggestions."));
+
+        // Act + Assert
+        mockMvc.perform(post("/api/ai/shift-suggestions")
+                        .header("X-User-Id", "kc-2")
+                        .header("X-User-Title", "CAREGIVER")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"weekStart\":\"2026-12-21\"}"))
+                .andExpect(status().isForbidden())
+                .andExpect(content().string("Only managers can get schedule suggestions."));
+    }
+
+    @Test
+    void shiftSuggestions_isPostOnly() throws Exception {
+        mockMvc.perform(get("/api/ai/shift-suggestions").header("X-User-Id", "kc-manager"))
+                .andExpect(status().isMethodNotAllowed());
+
+        verifyNoInteractions(shiftSuggestionService);
     }
 }

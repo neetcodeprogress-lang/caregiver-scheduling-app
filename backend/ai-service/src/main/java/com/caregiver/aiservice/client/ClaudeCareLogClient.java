@@ -10,12 +10,10 @@ import com.anthropic.models.beta.messages.BetaTextBlock;
 import com.anthropic.models.beta.messages.MessageCreateParams;
 import com.anthropic.models.beta.messages.StructuredMessage;
 import com.anthropic.models.beta.messages.StructuredMessageCreateParams;
-import com.anthropic.models.beta.messages.BetaUsage;
 import com.caregiver.aiservice.dto.CareLogEntry;
 import com.caregiver.aiservice.dto.CareLogSuggestion;
 import com.caregiver.aiservice.dto.CareLogSuggestions;
 import com.caregiver.aiservice.exceptions.UnavailableException;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -29,7 +27,6 @@ import java.util.stream.Collectors;
 
 /** Asks Claude about care logs: suggestions, or an answer to a user's question. The only class that talks to the Claude API. */
 @Component
-@Slf4j
 public class ClaudeCareLogClient {
 
     // Long descriptions are cut so one huge log can't blow up the cost of a request
@@ -78,7 +75,7 @@ public class ClaudeCareLogClient {
     }
 
     public List<CareLogSuggestion> suggestFromCareLogs(List<CareLogEntry> logs) {
-        requireApiKey();
+        ClaudeSupport.requireApiKey(apiKey);
 
         StructuredMessageCreateParams<CareLogSuggestions> params = MessageCreateParams.builder()
                 .model(model)
@@ -97,10 +94,10 @@ public class ClaudeCareLogClient {
         try {
             response = anthropicClient.beta().messages().create(params);
         } catch (AnthropicException e) {
-            throw unavailable(e);
+            throw ClaudeSupport.unavailable(e);
         }
-        logUsage("suggestions", response.model().asString(), response.stopReason(), response.usage());
-        if (response.stopReason().filter(BetaStopReason.REFUSAL::equals).isPresent()) {
+        ClaudeSupport.logUsage("suggestions", response.model().asString(), response.stopReason(), response.usage());
+        if (ClaudeSupport.isRefusal(response.stopReason())) {
             throw new UnavailableException("Claude declined to make suggestions from these logs.");
         }
         try {
@@ -117,7 +114,7 @@ public class ClaudeCareLogClient {
     }
 
     public String answerQuestion(List<CareLogEntry> logs, String question) {
-        requireApiKey();
+        ClaudeSupport.requireApiKey(apiKey);
 
         MessageCreateParams params = MessageCreateParams.builder()
                 .model(model)
@@ -133,10 +130,10 @@ public class ClaudeCareLogClient {
         try {
             response = anthropicClient.beta().messages().create(params);
         } catch (AnthropicException e) {
-            throw unavailable(e);
+            throw ClaudeSupport.unavailable(e);
         }
-        logUsage("question", response.model().asString(), response.stopReason(), response.usage());
-        if (response.stopReason().filter(BetaStopReason.REFUSAL::equals).isPresent()) {
+        ClaudeSupport.logUsage("question", response.model().asString(), response.stopReason(), response.usage());
+        if (ClaudeSupport.isRefusal(response.stopReason())) {
             throw new UnavailableException("Claude declined to answer that question.");
         }
         if (response.stopReason().filter(BetaStopReason.MAX_TOKENS::equals).isPresent()) {
@@ -169,22 +166,6 @@ public class ClaudeCareLogClient {
 
     static String buildQuestionText(List<CareLogEntry> logs, String question, Instant now, ZoneId zone) {
         return buildCareLogText(logs, now, zone) + "\n\n<question>\n" + question.strip() + "\n</question>";
-    }
-
-    private void requireApiKey() {
-        if (apiKey.isBlank()) {
-            throw new UnavailableException("AI features aren't set up: ANTHROPIC_API_KEY is missing.");
-        }
-    }
-
-    private static UnavailableException unavailable(AnthropicException e) {
-        // Bad key, out of credit, rate limit, overloaded, network: the reason is in the log
-        return new UnavailableException("Claude is unavailable right now. Try again in a minute.", e);
-    }
-
-    private static void logUsage(String call, String model, Optional<BetaStopReason> stopReason, BetaUsage usage) {
-        log.info("Claude answered ({}): model={} stop_reason={} input_tokens={} output_tokens={}", call, model,
-                stopReason.map(BetaStopReason::asString).orElse("none"), usage.inputTokens(), usage.outputTokens());
     }
 
     private static String shorten(String description) {
