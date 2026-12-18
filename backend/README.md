@@ -137,8 +137,8 @@ was set up before `caregiver2`/`caregiver3` were added, `scripts/demo-data.sh` c
   and `${UI_ORIGIN}` (compose sets it: `http://localhost:3001` locally, the HTTPS frontend address on the homelab)
 - `spring-cloud-client`: confidential client (currently unused; the gateway only validates tokens);
   secret comes from `KEYCLOAK_SECRET`
-- `user-type` (`MANAGER`/`CAREGIVER`) and `phone-number` user attributes, added to tokens by the
-  `caregiver-claims` client scope. The gateway turns them into `X-User-*` headers.
+- `user-type` (`MANAGER`/`CAREGIVER`) user attribute, added to tokens by the `caregiver-claims`
+  client scope. The gateway turns it and the user's id and email into `X-User-*` headers.
 
 The file deliberately contains **no signing keys** (Keycloak generates them on import) and only a
 `${KEYCLOAK_SECRET}` placeholder for the client secret.

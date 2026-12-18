@@ -47,7 +47,7 @@ class UserControllerTest {
 
     @Test
     void getAllUsers_asCaregiver_returns403() throws Exception {
-        // Act + Assert: caregivers can't list everyone's emails and phone numbers
+        // Act + Assert: caregivers can't list everyone's emails
         mockMvc.perform(get("/api/user").header("X-User-Title", "CAREGIVER"))
                 .andExpect(status().isForbidden())
                 .andExpect(content().string("Only Managers can view all users"));

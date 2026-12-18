@@ -13,7 +13,7 @@ import reactor.core.publisher.Mono;
 import java.util.List;
 
 /**
- * Sets the X-User-* headers the services rely on (id, email, title, phone) from the
+ * Sets the X-User-* headers the services rely on (id, email, title) from the
  * Keycloak token. Runs on every route (see default-filters in application.properties).
  *
  * Any X-User-* header the client sent is removed first, so a caregiver can't send
@@ -54,7 +54,6 @@ public class UserHeaderFilter extends AbstractGatewayFilterFactory<Object> {
                     setIfPresent(headers, "X-User-Id", jwt.getSubject());
                     setIfPresent(headers, "X-User-Email", jwt.getClaimAsString("email"));
                     setIfPresent(headers, "X-User-Title", jwt.getClaimAsString("user-type"));
-                    setIfPresent(headers, "X-User-Phone", jwt.getClaimAsString("phone-number"));
                 }))
                 .build();
     }

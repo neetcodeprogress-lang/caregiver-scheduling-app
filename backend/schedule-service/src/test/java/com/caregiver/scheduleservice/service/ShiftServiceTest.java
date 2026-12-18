@@ -200,7 +200,7 @@ class ShiftServiceTest {
     private static WebClient.Builder fakeUserService() {
         String caregiverJson = """
                 {"id": 7, "keycloakId": "kc-caregiver-1", "email": "cg@example.com",
-                 "title": "CAREGIVER", "phoneNumber": "+15550001111"}
+                 "title": "CAREGIVER"}
                 """;
         return WebClient.builder().exchangeFunction(request -> Mono.just(
                 ClientResponse.create(HttpStatus.OK)

@@ -30,7 +30,7 @@ echo "Keycloak users"
 ADMIN_TOKEN=$(curl -sf -d client_id=admin-cli -d username="$KEYCLOAK_ADMIN" -d password="$KEYCLOAK_ADMIN_PASSWORD" \
   -d grant_type=password "$KEYCLOAK/realms/master/protocol/openid-connect/token" | py_json 'd["access_token"]')
 # Also in realms/caregiver-parent-realm.json, but that file is only imported into a fresh Keycloak
-ensure_user() { # <username> <first name> <phone>
+ensure_user() { # <username> <first name>
   local found; found=$(curl -sf -H "Authorization: Bearer $ADMIN_TOKEN" \
     "$KEYCLOAK/admin/realms/$REALM/users?username=$1&exact=true" | py_json 'len(d)')
   if [[ $found -gt 0 ]]; then echo "  $1 already exists"; return; fi
@@ -38,12 +38,12 @@ ensure_user() { # <username> <first name> <phone>
     "$KEYCLOAK/admin/realms/$REALM/users" -d "{
       \"username\": \"$1\", \"firstName\": \"$2\", \"lastName\": \"Test\", \"email\": \"$1@example.com\",
       \"emailVerified\": true, \"enabled\": true,
-      \"attributes\": {\"user-type\": [\"CAREGIVER\"], \"phone-number\": [\"$3\"]},
+      \"attributes\": {\"user-type\": [\"CAREGIVER\"]},
       \"credentials\": [{\"type\": \"password\", \"value\": \"$PASSWORD\", \"temporary\": false}]}"
   echo "  created $1 (password: $PASSWORD)"
 }
-ensure_user caregiver2 Cora 555-0102
-ensure_user caregiver3 Cody 555-0103
+ensure_user caregiver2 Cora
+ensure_user caregiver3 Cody
 
 echo "User service"
 # Users are added to user-service the first time they load their profile (normally on login)
