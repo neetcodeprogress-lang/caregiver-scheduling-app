@@ -4,11 +4,11 @@ A shared log and scheduling tool for families who split caregiving between sever
 
 ## Demo
 
-<!-- VIDEO: replace this line with the github.com/user-attachments link -->
+https://github.com/user-attachments/assets/26614086-a696-4823-93e9-b310c9d1ce73
 
 86 seconds, no sound. What happens in it:
 
-1. **A manager asks Claude to plan next week.** Claude suggests shifts from the three caregivers' availability. The app then checks every shift against the scheduling rules and works out which hours would still be uncovered: the yellow "Still not covered" line comes from the code, not from Claude. One click creates all 13 shifts.
+1. **A manager asks Claude to plan next week.** Claude suggests shifts from caregivers' availability. The app then checks every shift against the scheduling rules and works out which hours would still be uncovered: the yellow "Still not covered" line comes from the code, not from Claude.
 2. **Each caregiver gets an email for every new shift.** Locally the emails go to Mailpit, a test inbox. Sending real email only needs SMTP settings in `.env`.
 3. **Managers can read every care log but can't write them**, so there's no "Create new log" button for them.
 4. **Logged in as a caregiver:** their own schedule and availability, then a question to Claude about the care logs. Claude answers only from what the logs say, with dates.
