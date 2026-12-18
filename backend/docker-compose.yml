@@ -307,7 +307,12 @@ services:
     ports:
       - "3000:3000"
     volumes:
-      - ./grafana:/var/lib/grafana
+      # A named volume, not ./grafana: Docker creates a missing bind-mount folder as root,
+      # and Grafana (user 472) then can't write to it and keeps restarting
+      - grafana-data:/var/lib/grafana
     environment:
       - GF_SECURITY_ADMIN_USER=admin
       - GF_SECURITY_ADMIN_PASSWORD=password
+
+volumes:
+  grafana-data:

@@ -162,7 +162,8 @@ docker logs -f <service>                 # follow one service's logs
 ```
 
 Data lives in git-ignored folders next to the compose file: `mysql-*`, `mongo-data`,
-`keycloak_mysql_data`, `grafana`. Delete them for a clean slate.
+`keycloak_mysql_data`. Delete them for a clean slate. Grafana keeps its data in the `grafana-data`
+Docker volume instead; `docker compose down -v` removes it.
 
 ## Homelab deployment
 
@@ -233,14 +234,6 @@ The containerd file is needed because recent Docker versions store images throug
 **`api-gateway` exits right after starting, with `Realm does not exist`.** The realm wasn't imported.
 Check that `realms/caregiver-parent-realm.json` exists, then `docker compose restart keycloak`, wait
 until it's healthy, and `docker compose start api-gateway`.
-
-**Grafana keeps restarting with `GF_PATHS_DATA='/var/lib/grafana' is not writable`.** Docker created
-`./grafana` as root, but Grafana runs as user 472. Fix it once:
-
-```
-docker run --rm --user root -v "$PWD/grafana:/var/lib/grafana" --entrypoint chown grafana/grafana-oss:12.3.3 -R 472:0 /var/lib/grafana
-docker compose restart grafana
-```
 
 **`permission denied` on `/var/run/docker.sock`.** Add yourself to the `docker` group
 (`sudo usermod -aG docker $USER`), then log out and back in.
