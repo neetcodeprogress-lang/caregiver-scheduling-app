@@ -2,6 +2,20 @@
 
 A shared log and scheduling tool for families who split caregiving between several part-time caregivers. Caregivers record what happened during their time (meals, water, sleep, restroom, medication, anything else) and set when they're available. A manager schedules shifts inside that availability.
 
+## Demo
+
+<!-- VIDEO: replace this line with the github.com/user-attachments link -->
+
+86 seconds, no sound. What happens in it:
+
+1. **A manager asks Claude to plan next week.** Claude suggests shifts from the three caregivers' availability. The app then checks every shift against the scheduling rules and works out which hours would still be uncovered: the yellow "Still not covered" line comes from the code, not from Claude. One click creates all 13 shifts.
+2. **Each caregiver gets an email for every new shift.** Locally the emails go to Mailpit, a test inbox. Sending real email only needs SMTP settings in `.env`.
+3. **Managers can read every care log but can't write them**, so there's no "Create new log" button for them.
+4. **Logged in as a caregiver:** their own schedule and availability, then a question to Claude about the care logs. Claude answers only from what the logs say, with dates.
+5. **Suggestions:** Claude reads everyone's care logs from the last 30 days and suggests meals, habits and routines to try.
+
+The care logs are made-up demo data about one fictional person (`backend/scripts/demo-data.sh`).
+
 ## How it works
 
 ```mermaid
