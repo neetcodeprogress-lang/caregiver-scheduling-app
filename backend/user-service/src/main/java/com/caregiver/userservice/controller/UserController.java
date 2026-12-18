@@ -36,10 +36,9 @@ public class UserController {
     public UserResponse getMyProfile(
             @RequestHeader("X-User-Id") String kId,
             @RequestHeader("X-User-Email") String email,
-            @RequestHeader(value = "X-User-Title", required = false) String title,
-            @RequestHeader(value = "X-User-Phone", required = false) String phone) {
+            @RequestHeader(value = "X-User-Title", required = false) String title) {
 
-        return userService.syncAndGetUser(kId, email, title, phone);
+        return userService.syncAndGetUser(kId, email, title);
     }
 
 

@@ -19,8 +19,5 @@ public class UserResponse {
     private String email;
 
     private Title title;
-
-    private String phoneNumber;
-
 }
 

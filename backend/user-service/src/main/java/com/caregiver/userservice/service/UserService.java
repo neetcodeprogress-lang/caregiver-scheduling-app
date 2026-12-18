@@ -22,7 +22,7 @@ public class UserService {
 
     //sync user from keycloak(create user from keycloak registration)
     @Transactional
-    public UserResponse syncAndGetUser(String keycloakId, String email, String titleStr, String phone) {
+    public UserResponse syncAndGetUser(String keycloakId, String email, String titleStr) {
         User user = userRepo.findByKeycloakId(keycloakId)
                 .orElseGet(() -> {
                     log.info("Create new user with Keycloak id: {}", keycloakId);
@@ -39,7 +39,6 @@ public class UserService {
                             .keycloakId(keycloakId)
                             .email(email)
                             .title(title)
-                            .phoneNumber(phone)
                             .build();
                     return userRepo.save(newUser);
                 });
@@ -68,7 +67,6 @@ public class UserService {
                 .keycloakId(user.getKeycloakId())
                 .email(user.getEmail())
                 .title(user.getTitle())
-                .phoneNumber(user.getPhoneNumber())
                 .build();
     }
 }

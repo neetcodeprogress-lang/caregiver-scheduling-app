@@ -44,7 +44,7 @@ class UserServiceTest {
         when(userRepo.findByKeycloakId(KEYCLOAK_ID)).thenReturn(Optional.of(existing));
 
         // Act
-        UserResponse result = userService.syncAndGetUser(KEYCLOAK_ID, "cg@example.com", "CAREGIVER", null);
+        UserResponse result = userService.syncAndGetUser(KEYCLOAK_ID, "cg@example.com", "CAREGIVER");
 
         // Assert
         assertEquals(1, result.getId());
@@ -58,7 +58,7 @@ class UserServiceTest {
         when(userRepo.save(any(User.class))).thenReturn(User.builder().id(5).keycloakId(KEYCLOAK_ID).build());
 
         // Act: the title arrives lower-case from the login token
-        UserResponse result = userService.syncAndGetUser(KEYCLOAK_ID, "cg@example.com", "caregiver", "+15550001111");
+        UserResponse result = userService.syncAndGetUser(KEYCLOAK_ID, "cg@example.com", "caregiver");
 
         // Assert
         assertEquals(5, result.getId());
@@ -67,7 +67,6 @@ class UserServiceTest {
         assertEquals(KEYCLOAK_ID, saved.getKeycloakId());
         assertEquals("cg@example.com", saved.getEmail());
         assertEquals(Title.CAREGIVER, saved.getTitle());
-        assertEquals("+15550001111", saved.getPhoneNumber());
     }
 
     @Test

@@ -83,8 +83,8 @@ class ScheduleAndUserClientTest {
     @Test
     void getCaregivers_asksUserService_andKeepsOnlyCaregivers() {
         UserClient client = new UserClient(answering(json("""
-                [{"id":1,"keycloakId":"kc-manager","email":"manager@example.com","title":"MANAGER","phoneNumber":null},
-                 {"id":2,"keycloakId":"kc-2","email":"c2@example.com","title":"CAREGIVER","phoneNumber":"555-0100"}]""")));
+                [{"id":1,"keycloakId":"kc-manager","email":"manager@example.com","title":"MANAGER"},
+                 {"id":2,"keycloakId":"kc-2","email":"c2@example.com","title":"CAREGIVER"}]""")));
 
         List<Caregiver> caregivers = client.getCaregivers(MANAGER);
 

@@ -60,7 +60,6 @@ class UserHeaderFilterTest {
         assertEquals("kc-manager-1", forwarded.getFirst("X-User-Id"));
         assertEquals("kc-manager-1@example.com", forwarded.getFirst("X-User-Email"));
         assertEquals("MANAGER", forwarded.getFirst("X-User-Title"));
-        assertEquals("555-0100", forwarded.getFirst("X-User-Phone"));
     }
 
     @Test
@@ -100,12 +99,12 @@ class UserHeaderFilterTest {
 
     @Test
     void missingClaim_headerIsLeftOut() {
-        // Arrange: a token without a phone-number claim
+        // Arrange: a token without an email claim
         Jwt jwt = Jwt.withTokenValue("token").header("alg", "none")
                 .subject("kc-caregiver-2").claim("user-type", "CAREGIVER").build();
         MockServerWebExchange exchange = MockServerWebExchange.builder(
                         MockServerHttpRequest.get("/api/user/profile")
-                                .header("X-User-Phone", "555-9999"))
+                                .header("X-User-Email", "someone-else@example.com"))
                 .principal(new JwtAuthenticationToken(jwt))
                 .build();
 
@@ -113,7 +112,7 @@ class UserHeaderFilterTest {
         HttpHeaders forwarded = runFilter(exchange);
 
         // Assert: neither the client's value nor an empty header gets through
-        assertFalse(forwarded.containsHeader("X-User-Phone"));
+        assertFalse(forwarded.containsHeader("X-User-Email"));
     }
 
     /** Runs the filter and returns the headers it passed on to the services. */
@@ -132,7 +131,6 @@ class UserHeaderFilterTest {
                 .subject(userId)
                 .claim("email", userId + "@example.com")
                 .claim("user-type", userType)
-                .claim("phone-number", "555-0100")
                 .build();
         return new JwtAuthenticationToken(jwt);
     }
