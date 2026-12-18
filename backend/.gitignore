@@ -8,7 +8,6 @@
 /mysql-scheduling
 /mysql-user
 /keycloak_mysql_data
-/grafana
 
 # Secrets and local notes
 .env

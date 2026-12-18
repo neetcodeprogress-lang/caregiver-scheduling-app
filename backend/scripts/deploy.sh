@@ -40,8 +40,6 @@ tar -cf - docker-compose.yml docker-compose.homelab.yml prometheus/prometheus.ym
   | ssh "$SSH_HOST" "umask 077 && cat > $REMOTE_DIR/.env"
 
 echo "==> Restart"
-# Grafana runs as uid 472 and can't write a ./grafana dir created by Docker as root
-ssh "$SSH_HOST" "cd $REMOTE_DIR && mkdir -p grafana && { [ \"\$(stat -c %u grafana)\" = 472 ] || docker run --rm --user root -v \"\$PWD/grafana:/var/lib/grafana\" --entrypoint chown grafana/grafana-oss:12.3.3 -R 472:0 /var/lib/grafana; } \
-  && docker compose up -d --remove-orphans"
+ssh "$SSH_HOST" "cd $REMOTE_DIR && docker compose up -d --remove-orphans"
 
 echo "Deployed $TAG -> https://$PUBLIC_HOST:8443"
