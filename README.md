@@ -76,5 +76,5 @@ More detail: [backend/README.md](backend/README.md) and [frontend/README.md](fro
 - **Feb & Mar 2026: V1.** I built it by hand as two repos, `caregiver-parent` (backend) and `caregiver-ui` (frontend), both now archived.
 - **Oct 2026:** I got V1 running again and upgraded it with AI help (Claude): Spring Boot 4 / Java 21, newer databases, Kafka without Zookeeper, Create React App → Vite, and a homelab deployment.
 - **Nov 2026:** I merged both repos into this one, keeping their full history under `backend/` and `frontend/`. The tag [`v1`](../../tree/v1) marks that point. Older merge messages mention PR numbers like `#11`; those refer to PRs in the archived repos, not this one.
-- **V2:** written by me, on top of `v1`.
+- **Nov & Dec 2026: V2**, on top of `v1`, built with Claude Code. I decided what to build and in what order (the bugs and security holes first, then email, then the Claude features), tried the features in the running app, and merged every change through a PR with CI. Claude wrote nearly all of the code; the commits since `v1` carry a `Co-Authored-By: Claude` line.
 
